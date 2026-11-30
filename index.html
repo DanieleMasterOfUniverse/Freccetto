@@ -86,6 +86,7 @@ td.name{font-weight:600;white-space:normal}
 .rlist{list-style:none;margin:0;padding:0}
 .rlist li{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
 .rlist .n{flex:1;font-weight:600}.rlist .p{font:700 20px "Barlow Condensed";min-width:44px;text-align:right}
+.rlist .sc{flex:1;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px}.rlist .sc b{font:700 18px 'Barlow Condensed'}
 .rlist .pos{width:26px;color:var(--muted)}
 .rlist button{min-height:36px;padding:0 12px;font-size:14px}
 details summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--muted);margin-top:16px;min-height:32px}
@@ -151,7 +152,7 @@ details summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--muted)
       <div class="row">
         <div><label for="rtype">Tipo di record</label><select id="rtype"><option value="max">Punteggio massimo (un round)</option><option value="bc">BC</option></select></div>
         <div><label for="rplayer">Giocatore</label><select id="rplayer"></select></div>
-        <div><label for="rval">Punti</label><input id="rval" type="number" inputmode="numeric" min="1" max="180" placeholder="es. 140"></div>
+        <div><label for="rval">Punti</label><input id="rval" type="number" inputmode="numeric" min="1" max="240" placeholder="es. 140"></div>
         <div><label for="rdate">Data</label><input type="date" id="rdate"></div>
         <button class="primary" type="submit" style="flex:0 0 auto">Aggiungi</button>
       </div>
@@ -262,7 +263,7 @@ $('#mform').addEventListener('submit',async e=>{e.preventDefault();const msg=$('
   if(tot<2){msg.textContent='Inserisci il punteggio di partenza.';return}
   if(!w){msg.textContent='Scegli il vincitore.';return}
   if(rounds<1||rounds>300){msg.textContent='Inserisci quanti round ha fatto il vincitore.';return}
-  if(rounds*180<tot){msg.textContent=`In ${rounds} round non si possono fare ${tot} punti: controlla i round.`;return}
+  if(rounds*240<tot){msg.textContent=`In ${rounds} round non si possono fare ${tot} punti: controlla i round.`;return}
   const results=[];
   for(const p of ids){const d=draft[p.id]||{};
     if(p.id===w){results.push({p:p.id,name:p.name,rem:0,pts:tot});continue}
@@ -333,7 +334,7 @@ const ro=new ResizeObserver(drawTrend);ro.observe($('#trendfig'));
 $('#pselect').addEventListener('change',drawTrend);
 $('#sortBy').addEventListener('change',()=>renderBoard(compute()));
 
-const RT={max:{t:'Punteggio massimo in un round',cap:180},bc:{t:'Record BC',cap:9999}};
+const RT={max:{t:'Punteggio massimo in un round',cap:240},bc:{t:'Record BC',cap:9999}};
 function renderRecords(){
   const rp=$('#rplayer'),cur=rp.value;rp.innerHTML=players.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');if(players.some(p=>p.id===cur))rp.value=cur;
   const nm=r=>players.find(p=>p.id===r.p)?.name||r.name;
@@ -347,6 +348,8 @@ function renderRecords(){
     const best={};for(const r of list){const b=best[r.p];if(!b||r.value>b.value)best[r.p]=r}
     const rank=Object.values(best).sort((a,b)=>b.value-a.value||(a.date<b.date?-1:1));
     h+='<h4>Classifica (miglior punteggio di ognuno)</h4><ul class="rlist">'+rank.map((r,i)=>`<li><span class="pos num">${i+1}°</span><span class="n">${esc(nm(r))}</span><span class="muted small">${esc(fdate(r.date))}</span><span class="p num">${r.value}</span></li>`).join('')+'</ul>';
+    const per={};for(const r of list)(per[r.p]??=[]).push(r);
+    h+='<h4>Tutti i punteggi di ognuno</h4><ul class="rlist">'+rank.map(b=>`<li style="align-items:flex-start"><span class="n" style="flex:0 0 7em">${esc(nm(b))}</span><span class="sc">${per[b.p].slice().sort((x,y)=>y.value-x.value||(x.date<y.date?1:-1)).map(r=>`<span class="num"><b>${r.value}</b> <span class="muted">${esc(fdate(r.date))}</span></span>`).join('')}</span></li>`).join('')+'</ul>';
     h+='<h4>Storico dei record</h4><ul class="rlist">'+hist.slice().reverse().map((r,i)=>`<li><span class="n">${esc(nm(r))}${i?'':' <span class="muted small">(attuale)</span>'}</span><span class="muted small">${esc(fdate(r.date))}</span><span class="p num">${r.value}</span></li>`).join('')+'</ul>';
     h+=`<details><summary>Tutti gli inserimenti (${list.length})</summary><ul class="rlist">`+list.slice().reverse().map(r=>`<li><span class="n">${esc(nm(r))}</span><span class="muted small">${esc(fdate(r.date))}</span><span class="p num">${r.value}</span><button class="danger" data-rdel="${esc(r.id)}">Elimina</button></li>`).join('')+'</ul></details>';
     el.innerHTML=h}}
@@ -354,7 +357,7 @@ $('#rtype').addEventListener('change',()=>{$('#rval').max=RT[$('#rtype').value].
 $('#rform').addEventListener('submit',async e=>{e.preventDefault();const msg=$('#rmsg');msg.className='msg bad';
   const t=$('#rtype').value,pid=$('#rplayer').value,p=players.find(x=>x.id===pid),v=Math.round(+$('#rval').value||0),date=$('#rdate').value;
   if(!p){msg.textContent='Prima aggiungi i giocatori.';return}
-  if(v<1||v>RT[t].cap){msg.textContent=t==='max'?'Il punteggio di un round va da 1 a 180.':'Inserisci i punti BC.';return}
+  if(v<1||v>RT[t].cap){msg.textContent=t==='max'?'Il punteggio di un round va da 1 a 240.':'Inserisci i punti BC.';return}
   if(!date){msg.textContent='Inserisci la data.';return}
   if(!db){msg.textContent='Salvataggio non disponibile in questa vista.';return}
   const prev=Math.max(0,...records.filter(r=>r.type===t).map(r=>r.value));
