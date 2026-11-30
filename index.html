@@ -286,9 +286,11 @@ function compute(){
     s.pg++;s.form.push(win?'V':'P');
     if(win){s.w++;if(x.rounds&&(!s.fast||x.rounds<s.fast))s.fast=x.rounds}
     const a=ravg(x,r);if(a){s.pts+=+r.pts;s.rnd+=+x.rounds;s.best=Math.max(s.best,a);s.series.push({d:x.date,v:a})}}
-  return Object.values(m).map(s=>({...s,avg:s.rnd?s.pts/s.rnd:0,pct:s.pg?s.w/s.pg:0}))}
+  const tot=M().length,minPg=Math.max(1,Math.ceil(tot*MINPCT));
+  return Object.values(m).map(s=>({...s,avg:s.rnd?s.pts/s.rnd:0,pct:s.pg?s.w/s.pg:0,ok:s.pg>=minPg,minPg,tot}))}
+const MINPCT=0.3;
 function ravg(x,r){return +x.rounds>0&&r.pts!=null?(+r.pts)/(+x.rounds):0}
-function rankBy(list,k){return list.sort((a,b)=>(b.pg>0)-(a.pg>0)||b[k]-a[k]||b.w-a.w||b.pct-a.pct||b.avg-a.avg||a.name.localeCompare(b.name))}
+function rankBy(list,k){const v=s=>k==='pct'?(s.ok?s.pct:-1):s[k];return list.sort((a,b)=>(b.pg>0)-(a.pg>0)||v(b)-v(a)||b.w-a.w||b.pct-a.pct||b.avg-a.avg||a.name.localeCompare(b.name))}
 
 function renderBoard(st){
   const k=$('#sortBy').value,list=rankBy([...st],k),pl=list.filter(s=>s.pg>0);
@@ -298,7 +300,7 @@ function renderBoard(st){
   if(!players.length){$('#board').innerHTML='<div class="empty">Nessun giocatore ancora. <a href="#giocatori">Aggiungi i giocatori</a>, poi registra la prima partita.</div>';return}
   if(!pl.length){$('#board').innerHTML='<div class="empty">Nessuna partita registrata. <a href="#partita">Inserisci la prima partita</a>.</div>';return}
   $('#board').innerHTML=`<div class="card" style="padding:6px 12px"><table class="stack"><thead><tr><th>#</th><th>Giocatore</th><th>Partite</th><th>Vinte</th><th>% vinte</th><th>Ultime 5</th></tr></thead><tbody>`+
-    list.map((s,i)=>`<tr><td class="num">${s.pg?i+1:'–'}</td><td class="name">${esc(s.name)}</td><td class="num">${s.pg}</td><td class="num">${s.w}</td><td class="num">${s.pg?Math.round(s.pct*100)+'% <span class="muted small">('+s.w+'/'+s.pg+')</span>':'–'}</td><td class="form">${s.form.slice(-5).map(f=>`<span class="f${f}" title="${f==='V'?'Vinta':'Persa'}">${f}</span>`).join('')}</td></tr>`).join('')+'</tbody></table></div>'}
+    list.map((s,i)=>`<tr><td class="num">${s.pg&&(k!=='pct'||s.ok)?i+1:'–'}</td><td class="name">${esc(s.name)}</td><td class="num">${s.pg}</td><td class="num">${s.w}</td><td class="num${s.pg&&!s.ok?' muted':''}"${s.pg&&!s.ok?' title="Non valida: meno del 30% delle partite"':''}>${s.pg?Math.round(s.pct*100)+'%'+(s.ok?'':'*')+' <span class="muted small">('+s.w+'/'+s.pg+')</span>':'–'}</td><td class="form">${s.form.slice(-5).map(f=>`<span class="f${f}" title="${f==='V'?'Vinta':'Persa'}">${f}</span>`).join('')}</td></tr>`).join('')+'</tbody></table></div>'+(pl.some(s=>!s.ok)?`<p class="muted small">* % vittorie non valida per la classifica: servono almeno ${pl[0].minPg} partite giocate su ${pl[0].tot} della stagione (30%).</p>`:'')}
 
 let chipKey='';
 function renderChips(force){
@@ -375,9 +377,9 @@ function renderStats(st){
   if(!pl.length){$('#recs').innerHTML='<div class="empty" style="grid-column:1/-1">I record compariranno dopo la prima partita.</div>';$('#bars').innerHTML='';$('#pdetail').innerHTML='';}
   else{const MM=M();let bm=null;for(const m of MM)for(const r of m.results||[]){const a=ravg(m,r);if(a>0&&(!bm||a>bm.v)){const p=players.find(x=>x.id===r.p);if(p)bm={v:a,n:p.name,d:m.date}}}
     let fw=null;for(const m of MM){const p=players.find(x=>x.id===m.winner);if(p&&+m.rounds>0&&(!fw||+m.rounds<fw.r))fw={r:+m.rounds,n:p.name,g:m.game,d:m.date}}
-    const by=k=>[...pl].sort((a,b)=>b[k]-a[k])[0];const ma=[...pl].filter(s=>s.pg>=3).sort((a,b)=>b.pct-a.pct)[0];
+    const by=k=>[...pl].sort((a,b)=>b[k]-a[k])[0];const ma=[...pl].filter(s=>s.ok).sort((a,b)=>b.pct-a.pct||b.pg-a.pg)[0];
     const rec=(t,v,w,s)=>`<div class="card rec"><div class="muted small">${t}</div><div class="v num">${v}</div><div class="w">${esc(w)}</div><div class="muted small">${esc(s)}</div></div>`;
-    $('#recs').innerHTML=(bm?rec('Miglior media in una partita',f1(bm.v),bm.n,fdate(bm.d)):'')+(fw?rec('Vittoria più veloce',fw.r+' round',fw.n,fw.g+' · '+fdate(fw.d)):'')+(ma?rec('Miglior % vittorie',Math.round(ma.pct*100)+'%',ma.name,'almeno 3 partite'):'')+rec('Partite giocate',MM.length,'in totale','');
+    $('#recs').innerHTML=(bm?rec('Miglior media in una partita',f1(bm.v),bm.n,fdate(bm.d)):'')+(fw?rec('Vittoria più veloce',fw.r+' round',fw.n,fw.g+' · '+fdate(fw.d)):'')+(ma?rec('Miglior % vittorie',Math.round(ma.pct*100)+'%',ma.name,'almeno '+ma.minPg+' partite su '+ma.tot+' (30%)'):'')+rec('Partite giocate',MM.length,'in totale','');
     const wa=pl.filter(s=>s.avg>0).sort((a,b)=>b.avg-a.avg),mx=Math.max(...wa.map(s=>s.avg),1);
     $('#bars').innerHTML=wa.length?wa.map(s=>`<div class="b"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(s.name)}</span><div class="t"><i style="width:${(s.avg/mx*100).toFixed(1)}%"></i></div><span class="num" style="text-align:right">${f1(s.avg)}</span></div>`).join(''):'<p class="muted">Inserisci le medie nelle partite per vedere il grafico.</p>'}
   const ps=$('#pselect'),cur=ps.value;ps.innerHTML=st.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');ps.value=st.some(s=>s.id===cur)?cur:(pl[0]?.id||st[0]?.id||'');
