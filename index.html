@@ -212,26 +212,40 @@ nav.sub a{transition:background .2s}
   </section>
 
   <section class="view" id="v-nuovo-record" hidden>
-    <h2>Record e BC</h2>
+    <h2>Record di punti</h2>
     <form id="rform" class="card">
       <div class="row">
-        <div><label for="rtype">Tipo di record</label><select id="rtype"><option value="max">Punteggio massimo (un round)</option><option value="bc">BC</option></select></div>
-        <div><label for="rplayer">Giocatore</label><select id="rplayer"></select></div>
-        <div id="rvalw"><label for="rval">Punti</label><input id="rval" type="number" inputmode="numeric" min="1" max="240" placeholder="es. 140"></div>
+        <div><label for="rplayer">Giocatore</label><select id="rplayer" class="psel"></select></div>
+        <div><label for="rval">Punti (un round)</label><input id="rval" type="number" inputmode="numeric" min="1" max="240" placeholder="es. 140"></div>
         <div><label for="rdate">Data</label><input type="date" id="rdate"></div>
-        <button class="primary" type="submit" id="rbtn" style="flex:0 0 auto">Aggiungi</button>
+        <button class="primary" type="submit" style="flex:0 0 auto">Aggiungi</button>
       </div>
       <div class="msg" id="rmsg" role="status"></div>
     </form>
-    <p class="muted small">Classifiche e storico dei record sono in <a href="#record">Statistiche › Record e BC</a>.</p>
+    <p class="muted small">Classifica e storico dei record sono in <a href="#record">Statistiche › Record di punti</a>.</p>
+  </section>
+
+  <section class="view" id="v-nuovo-bc" hidden>
+    <h2>BC</h2>
+    <form id="bform" class="card">
+      <div class="row">
+        <div><label for="bplayer">Giocatore</label><select id="bplayer" class="psel"></select></div>
+        <div><label for="bdate">Data</label><input type="date" id="bdate"></div>
+        <button class="primary" type="submit" style="flex:0 0 auto">Aggiungi BC</button>
+      </div>
+      <div class="msg" id="bmsg" role="status"></div>
+    </form>
+    <p class="muted small">Classifica e storico dei BC sono in <a href="#record-bc">Statistiche › Record di BC</a>.</p>
   </section>
 
   <section class="view" id="v-record" hidden>
-    <h2>Record e BC</h2>
-    <div class="grid2">
-      <div class="card rboard" id="rb-max"></div>
-      <div class="card rboard" id="rb-bc"></div>
-    </div>
+    <h2>Record di punti</h2>
+    <div class="card rboard" id="rb-max"></div>
+  </section>
+
+  <section class="view" id="v-record-bc" hidden>
+    <h2>Record di BC</h2>
+    <div class="card rboard" id="rb-bc"></div>
   </section>
 
   <section class="view" id="v-stats" hidden>
@@ -316,7 +330,7 @@ const draft={},sel=new Set();let winner='';
 function note(t,err){const s=$('#status');s.textContent=t;s.className='status'+(err?' err':'');s.hidden=!t}
 function werr(e){const c=e&&e.code;return c==='permission-denied'?'Salvataggio rifiutato: controlla le regole di Firestore.':c==='resource-exhausted'?'Limite giornaliero gratuito raggiunto, riprova domani.':'Salvataggio non riuscito, riprova.'}
 
-const GROUPS={ins:[['partita','Partita'],['nuovo-record','Record e BC'],['giocatori','Giocatori'],['stagione','Stagione'],['backup','Backup']],stat:[['classifica','Classifica'],['record','Record e BC'],['stats','Medie']],match:[['storico','Partite giocate']]};
+const GROUPS={ins:[['partita','Partita'],['nuovo-record','Record di punti'],['nuovo-bc','BC'],['giocatori','Giocatori'],['stagione','Stagione'],['backup','Backup']],stat:[['classifica','Classifica'],['record','Record di punti'],['record-bc','Record di BC'],['stats','Medie']],match:[['storico','Partite giocate']]};
 const views=Object.values(GROUPS).flat().map(x=>x[0]);
 const PASS_HASH='36f0c0be24f0ad66744a490834a6bba03d1fae1a161847ff2206879d2e8feb1c';
 const store=k=>{try{return localStorage.getItem(k)||sessionStorage.getItem(k)}catch(e){return null}};
@@ -463,13 +477,13 @@ const RT={max:{t:'Punteggio massimo in un round',cap:240},bc:{t:'BC',cap:1}};
 const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const MESI=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
 function renderRecords(){
-  const rp=$('#rplayer'),cur=rp.value;rp.innerHTML=players.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');if(players.some(p=>p.id===cur))rp.value=cur;
+  for(const rp of document.querySelectorAll('.psel')){const cur=rp.value;rp.innerHTML=players.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');if(players.some(p=>p.id===cur))rp.value=cur}
   const nm=r=>players.find(p=>p.id===r.p)?.name||r.name;
   const del=r=>`<button class="danger" data-rdel="${esc(r.id)}">Elimina</button>`;
   for(const t of ['max','bc']){
     const el=$('#rb-'+t),list=RC().filter(r=>r.type===t).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.ts-b.ts);
     let h=`<h3>${RT[t].t}</h3>`;
-    if(!list.length){el.innerHTML=h+`<div class="empty">${t==='bc'?'Ancora nessun BC. Aggiungilo qui sopra quando capita.':'Ancora nessun record. Aggiungilo qui sopra quando capita.'}</div>`;continue}
+    if(!list.length){el.innerHTML=h+`<div class="empty">${t==='bc'?'Ancora nessun BC. Aggiungilo da Inserisci › BC quando capita.':'Ancora nessun record. Aggiungilo da Inserisci › Record di punti quando capita.'}</div>`;continue}
     if(t==='bc'){
       const ym=today().slice(0,7),mese=MESI[+ym.slice(5)-1],c={};
       for(const r of list){const x=c[r.p]??={r,tot:0,mon:0};x.tot++;if(r.date.slice(0,7)===ym)x.mon++}
@@ -492,19 +506,18 @@ function renderRecords(){
     h+='<h4>Storico dei record</h4><ul class="rlist">'+hist.slice().reverse().map((r,i)=>`<li><span class="n">${esc(nm(r))}${i?'':' <span class="muted small">(attuale)</span>'}</span><span class="muted small">${esc(fdate(r.date))}</span><span class="p num">${r.value}</span></li>`).join('')+'</ul>';
     h+=`<details><summary>Tutti gli inserimenti (${list.length})</summary><ul class="rlist">`+list.slice().reverse().map(r=>`<li><span class="n">${esc(nm(r))}</span><span class="muted small">${esc(fdate(r.date))}</span><span class="p num">${r.value}</span>${del(r)}</li>`).join('')+'</ul></details>';
     el.innerHTML=h}}
-function rtypeUI(){const bc=$('#rtype').value==='bc';$('#rvalw').hidden=bc;$('#rbtn').textContent=bc?'Aggiungi BC':'Aggiungi'}
-$('#rtype').addEventListener('change',rtypeUI);
-$('#rform').addEventListener('submit',async e=>{e.preventDefault();const msg=$('#rmsg');msg.className='msg bad';
-  const t=$('#rtype').value,pid=$('#rplayer').value,p=players.find(x=>x.id===pid),v=t==='bc'?1:Math.round(+$('#rval').value||0),date=$('#rdate').value;
+function recForm(t,x){$('#'+x+'form').addEventListener('submit',async e=>{e.preventDefault();const msg=$('#'+x+'msg');msg.className='msg bad';
+  const pid=$('#'+x+'player').value,p=players.find(q=>q.id===pid),v=t==='bc'?1:Math.round(+$('#rval').value||0),date=$('#'+x+'date').value;
   if(!p){msg.textContent='Prima aggiungi i giocatori.';return}
   if(v<1||v>RT[t].cap){msg.textContent='Il punteggio di un round va da 1 a 240.';return}
   if(!date){msg.textContent='Inserisci la data.';return}
   if(!db){msg.textContent='Salvataggio non disponibile in questa vista.';return}
   const cr=records.filter(inCur),mine=cr.filter(r=>r.type==='bc'&&r.p===pid).length,prev=Math.max(0,...cr.filter(r=>r.type===t).map(r=>r.value));
-  try{await db.collection('records').add({type:t,p:pid,name:p.name,value:v,date,season:curSeason()?.id||'',ts:Date.now()});$('#rval').value='';
+  try{await db.collection('records').add({type:t,p:pid,name:p.name,value:v,date,season:curSeason()?.id||'',ts:Date.now()});if(t!=='bc')$('#rval').value='';
     msg.className='msg ok';msg.textContent=t==='bc'?`BC aggiunto a ${p.name}: ora sono ${mine+1}.`:v>prev?`Nuovo record! ${p.name} con ${v}.`:`Salvato: ${p.name} ${v} (record attuale ${prev}).`}
-  catch(err){msg.textContent=werr(err)}});
-document.querySelector('#v-record .grid2').addEventListener('click',e=>{const b=e.target.closest('[data-rdel]');if(!b)return;armed(b,async()=>{b.disabled=true;try{await db.collection('records').doc(b.dataset.rdel).delete()}catch(err){note(werr(err),1);b.disabled=false}})});
+  catch(err){msg.textContent=werr(err)}})}
+recForm('max','r');recForm('bc','b');
+for(const id of ['#rb-max','#rb-bc'])$(id).addEventListener('click',e=>{const b=e.target.closest('[data-rdel]');if(!b)return;armed(b,async()=>{b.disabled=true;try{await db.collection('records').doc(b.dataset.rdel).delete()}catch(err){note(werr(err),1);b.disabled=false}})});
 
 const pl=(n,a,b)=>n+' '+(n===1?a:b);
 function seasonDefault(){const d=new Date(),y=d.getMonth()>=7?d.getFullYear():d.getFullYear()-1;return y+'/'+String((y+1)%100).padStart(2,'0')}
@@ -585,7 +598,7 @@ $('#impbtn').addEventListener('click',async()=>{const msg=$('#impmsg'),btn=$('#i
 
 function renderAll(){renderSeasons();const st=compute();renderBoard(st);renderChips();renderHistory();renderPlayers();renderStats(st);renderRecords()}
 
-$('#rdate').value=$('#mdate').value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+$('#rdate').value=$('#bdate').value=$('#mdate').value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 route();renderAll();
 
 (async()=>{
