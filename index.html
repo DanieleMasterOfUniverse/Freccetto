@@ -220,6 +220,30 @@ header nav a[aria-current=page]{color:var(--acci)}
 @keyframes buzz{0%,90%,93%,96%,100%{opacity:1}91.5%,94.5%{opacity:.35;text-shadow:0 0 4px #7fe0ff}}
 footer.ver{max-width:1000px;margin:0 auto;padding:0 max(5vw,16px) 28px;text-align:center;color:var(--muted);font-size:13px;letter-spacing:.04em}
 footer.ver b{font-weight:800;color:var(--acci)}
+
+/* ---- v0.1.1: accenti dell'insegna anche sotto, solo dove resta leggibile ---- */
+:root{--navy:radial-gradient(120% 160% at 15% 0%,#132b57 0%,#0a1836 60%,#070f24 100%);--neon:#5fd4ff}
+/* titoli di sezione: barretta neon */
+main h2{display:flex;align-items:center;gap:12px}
+main h2::before{content:"";flex:none;width:6px;height:.9em;border-radius:3px;background:#38bdf8;box-shadow:0 0 6px #38bdf8,0 0 14px rgba(56,189,248,.6)}
+/* sottomenu: pill attiva blu notte */
+nav.sub .pill{background:var(--navy);box-shadow:0 0 0 1px rgba(95,212,255,.35),0 4px 14px -4px rgba(26,125,255,.55)}
+nav.sub.has-pill a[aria-current=page]{color:#fff}
+nav.sub a[aria-current=page]{background:#0a1836;color:#fff}
+/* podio: il 1° posto diventa l'insegna */
+.s1{background:var(--navy);color:#fff;box-shadow:0 0 0 1.5px rgba(95,212,255,.55),0 0 22px -4px rgba(56,189,248,.6),0 14px 30px -14px rgba(7,15,36,.6)}
+.s1 .nm{text-shadow:0 0 8px rgba(95,212,255,.55)}
+.s1 .tbg{fill:rgba(95,212,255,.14)}
+/* record attuale: tabellone luminoso */
+.rnow{background:var(--navy);color:#fff;box-shadow:0 0 0 1px rgba(95,212,255,.3),0 10px 26px -14px rgba(7,15,36,.7)}
+.rnow .v{color:#effcff;text-shadow:0 0 4px #fff,0 0 12px #3ec8ff,0 0 26px #1a7dff}
+.rnow .d{color:#9fbbe0}
+/* bottone principale */
+button.primary{background:linear-gradient(180deg,#1a86de,#1266b8);border-color:#0f5aa3}
+button.primary:hover{box-shadow:0 0 0 3px rgba(56,189,248,.25),0 0 16px rgba(56,189,248,.45)}
+/* piè di pagina come l'insegna */
+footer.ver{max-width:none;margin-top:8px;padding:22px max(5vw,16px);background:var(--navy);color:#9fbbe0;border-radius:28px 28px 0 0}
+footer.ver b{color:#effcff;font-family:'Tilt Neon',Nunito,sans-serif;font-weight:400;font-size:15px;letter-spacing:.06em;text-shadow:0 0 4px #fff,0 0 10px #3ec8ff,0 0 22px #1a7dff}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -361,7 +385,7 @@ footer.ver b{font-weight:800;color:var(--acci)}
 <footer class="ver">The Freccetto of SUI · <b id="appver"></b></footer>
 <script>
 // ====== VERSIONE DEL SITO: aumentala ad ogni aggiornamento ======
-const APP_VERSION = '0.1.0';
+const APP_VERSION = '0.1.1';
 // ================================================================
 document.getElementById('appver').textContent = 'v' + APP_VERSION;
 </script>
