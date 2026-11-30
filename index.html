@@ -18,6 +18,7 @@
 --ok:light-dark(#3f8f76,#7cc3a9);--bad:light-dark(#b95f59,#e08f88);--field:light-dark(#f6f9fd,#172030)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
 a{color:var(--acci)}
 header{padding:28px max(5vw,16px) 0}
@@ -97,6 +98,8 @@ td.name{font-weight:700;white-space:normal}
 .rlist button{min-height:36px;padding:0 10px;font-size:14px}
 details summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--muted);margin-top:16px;min-height:32px}
 .fig{position:relative;min-height:240px;margin-top:10px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.scur .big{font:800 34px/1.1 Nunito,system-ui,sans-serif;color:var(--acci)}
+#sarch{padding:8px 20px}
 .empty{padding:28px;text-align:center;background:var(--accs);border-radius:16px;color:var(--muted)}
 .scroll{overflow-x:auto}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
@@ -111,7 +114,7 @@ details summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--muted)
 <header>
   <div class="top">
     <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" style="fill:var(--accs)"/><circle cx="24" cy="24" r="15" fill="none" style="stroke:var(--acc)" stroke-width="3"/><circle cx="24" cy="24" r="8" fill="none" style="stroke:var(--acc)" stroke-width="3"/><circle cx="24" cy="24" r="3" style="fill:var(--acci)"/></svg>
-    <div><h1>The Freccetto of SUI</h1><p>Classifica e statistiche del gruppo</p></div>
+    <div><h1>The Freccetto of SUI</h1><p>Classifica e statistiche del gruppo<span id="hseason"></span></p></div>
   </div>
   <nav aria-label="Sezioni">
     <a href="#partita" data-g="ins">Inserisci</a><a href="#classifica" data-g="stat">Statistiche</a>
@@ -120,6 +123,7 @@ details summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--muted)
 <main>
   <div id="status" class="status" hidden></div>
   <nav class="sub" id="subnav" aria-label="Sottosezioni"></nav>
+  <div id="seasonbar" class="row" style="margin:-8px 0 22px" hidden><div style="flex:0 1 280px"><label for="sseason">Stagione</label><select id="sseason"></select></div></div>
 
   <section class="view" id="v-classifica">
     <div id="podium"></div>
@@ -188,6 +192,13 @@ details summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--muted)
     </div>
   </section>
 
+  <section class="view" id="v-stagione" hidden>
+    <h2>Stagione</h2>
+    <div class="card" id="scur"></div>
+    <h2 style="font-size:20px;margin-top:28px">Stagioni archiviate</h2>
+    <ul class="rlist card" id="sarch"></ul>
+  </section>
+
   <section class="view" id="v-giocatori" hidden>
     <h2>Giocatori</h2>
     <form id="pform" class="card row"><div><label for="pname">Nuovo giocatore</label><input id="pname" maxlength="30" placeholder="Nome" autocomplete="off"></div><button class="primary" type="submit" style="flex:0 0 auto">Aggiungi</button></form>
@@ -215,22 +226,29 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const f1=n=>n?n.toFixed(1).replace('.',','):'–';
 const fdate=d=>{try{return new Date(d+'T12:00').toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'})}catch(e){return d}};
-let db=null,players=[],matches=[],records=[],gotP=false,gotM=false,gotR=false;
+let db=null,players=[],matches=[],records=[],seasons=[],gotP=false,gotM=false,gotR=false,gotS=false,selSeason=null;
+const curSeason=()=>{const o=seasons.filter(x=>x.status==='open');return o[o.length-1]||null};
+const seasonOf=d=>d.season||(seasons[0]&&seasons[0].id)||'';
+const viewSeason=()=>selSeason==='all'?'all':(seasons.some(x=>x.id===selSeason)?selSeason:(curSeason()?.id||seasons[seasons.length-1]?.id||'all'));
+const inSel=d=>{const v=viewSeason();return v==='all'||seasonOf(d)===v};
+const inCur=d=>seasonOf(d)===(curSeason()?.id||seasonOf(d));
+const M=()=>matches.filter(inSel),RC=()=>records.filter(inSel);
 const draft={},sel=new Set();let winner='';
 
 function note(t,err){const s=$('#status');s.textContent=t;s.className='status'+(err?' err':'');s.hidden=!t}
 function werr(e){const c=e&&e.code;return c==='permission-denied'?'Salvataggio rifiutato: controlla le regole di Firestore.':c==='resource-exhausted'?'Limite giornaliero gratuito raggiunto, riprova domani.':'Salvataggio non riuscito, riprova.'}
 
-const GROUPS={ins:[['partita','Partita'],['nuovo-record','Record e BC'],['giocatori','Giocatori']],stat:[['classifica','Classifica'],['record','Record e BC'],['storico','Partite giocate'],['stats','Medie']]};
+const GROUPS={ins:[['partita','Partita'],['nuovo-record','Record e BC'],['giocatori','Giocatori'],['stagione','Stagione']],stat:[['classifica','Classifica'],['record','Record e BC'],['storico','Partite giocate'],['stats','Medie']]};
 const views=[...GROUPS.ins,...GROUPS.stat].map(x=>x[0]);
 function route(){const h=location.hash.slice(1),v=views.includes(h)?h:'classifica',g=GROUPS.ins.some(x=>x[0]===v)?'ins':'stat';
   document.querySelectorAll('.view').forEach(e=>e.hidden=e.id!=='v-'+v);
   document.querySelectorAll('header nav a').forEach(a=>a.setAttribute('aria-current',a.dataset.g===g?'page':'false'));
   $('#subnav').innerHTML=GROUPS[g].map(([id,l])=>`<a href="#${id}"${id===v?' aria-current="page"':''}>${l}</a>`).join('');
+  $('#seasonbar').hidden=g!=='stat';
   if(v==='stats')drawTrend()}
 addEventListener('hashchange',route);
 
-function ordered(){return [...matches].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.ts||0)-(b.ts||0))}
+function ordered(){return M().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.ts||0)-(b.ts||0))}
 function compute(){
   const m={};players.forEach(p=>m[p.id]={id:p.id,name:p.name,pg:0,w:0,pts:0,rnd:0,best:0,fast:0,form:[],series:[]});
   for(const x of ordered())for(const r of x.results||[]){const s=m[r.p];if(!s)continue;const win=x.winner===r.p;
@@ -286,7 +304,7 @@ $('#mform').addEventListener('submit',async e=>{e.preventDefault();const msg=$('
     results.push({p:p.id,name:p.name,rem,pts:tot-rem})}
   if(!db){msg.textContent='Salvataggio non disponibile in questa vista.';return}
   $('#msave').disabled=true;
-  try{await db.collection('matches').add({date:$('#mdate').value,game:String(tot),start:tot,rounds,results,winner:w,ts:Date.now()});
+  try{await db.collection('matches').add({date:$('#mdate').value,game:String(tot),start:tot,rounds,results,winner:w,season:curSeason()?.id||'',ts:Date.now()});
     const wr=results.find(r=>r.p===w);
     msg.className='msg ok';msg.textContent=`Partita salvata! Vince ${wr.name} in ${rounds} round, media ${f1(tot/rounds)}.`;
     for(const r of results)delete draft[r.p];winner='';$('#mrounds').value='';renderRows()}
@@ -324,11 +342,11 @@ $('#plist').addEventListener('click',async e=>{const b=e.target.closest('button'
 function renderStats(st){
   const pl=st.filter(s=>s.pg>0);
   if(!pl.length){$('#recs').innerHTML='<div class="empty" style="grid-column:1/-1">I record compariranno dopo la prima partita.</div>';$('#bars').innerHTML='';$('#pdetail').innerHTML='';}
-  else{let bm=null;for(const m of matches)for(const r of m.results||[]){const a=ravg(m,r);if(a>0&&(!bm||a>bm.v)){const p=players.find(x=>x.id===r.p);if(p)bm={v:a,n:p.name,d:m.date}}}
-    let fw=null;for(const m of matches){const p=players.find(x=>x.id===m.winner);if(p&&+m.rounds>0&&(!fw||+m.rounds<fw.r))fw={r:+m.rounds,n:p.name,g:m.game,d:m.date}}
+  else{const MM=M();let bm=null;for(const m of MM)for(const r of m.results||[]){const a=ravg(m,r);if(a>0&&(!bm||a>bm.v)){const p=players.find(x=>x.id===r.p);if(p)bm={v:a,n:p.name,d:m.date}}}
+    let fw=null;for(const m of MM){const p=players.find(x=>x.id===m.winner);if(p&&+m.rounds>0&&(!fw||+m.rounds<fw.r))fw={r:+m.rounds,n:p.name,g:m.game,d:m.date}}
     const by=k=>[...pl].sort((a,b)=>b[k]-a[k])[0];const ma=[...pl].filter(s=>s.pg>=3).sort((a,b)=>b.pct-a.pct)[0];
     const rec=(t,v,w,s)=>`<div class="card rec"><div class="muted small">${t}</div><div class="v num">${v}</div><div class="w">${esc(w)}</div><div class="muted small">${esc(s)}</div></div>`;
-    $('#recs').innerHTML=(bm?rec('Miglior media in una partita',f1(bm.v),bm.n,fdate(bm.d)):'')+(fw?rec('Vittoria più veloce',fw.r+' round',fw.n,fw.g+' · '+fdate(fw.d)):'')+(ma?rec('Miglior % vittorie',Math.round(ma.pct*100)+'%',ma.name,'almeno 3 partite'):'')+rec('Partite giocate',matches.length,'in totale','');
+    $('#recs').innerHTML=(bm?rec('Miglior media in una partita',f1(bm.v),bm.n,fdate(bm.d)):'')+(fw?rec('Vittoria più veloce',fw.r+' round',fw.n,fw.g+' · '+fdate(fw.d)):'')+(ma?rec('Miglior % vittorie',Math.round(ma.pct*100)+'%',ma.name,'almeno 3 partite'):'')+rec('Partite giocate',MM.length,'in totale','');
     const wa=pl.filter(s=>s.avg>0).sort((a,b)=>b.avg-a.avg),mx=Math.max(...wa.map(s=>s.avg),1);
     $('#bars').innerHTML=wa.length?wa.map(s=>`<div class="b"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(s.name)}</span><div class="t"><i style="width:${(s.avg/mx*100).toFixed(1)}%"></i></div><span class="num" style="text-align:right">${f1(s.avg)}</span></div>`).join(''):'<p class="muted">Inserisci le medie nelle partite per vedere il grafico.</p>'}
   const ps=$('#pselect'),cur=ps.value;ps.innerHTML=st.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');ps.value=st.some(s=>s.id===cur)?cur:(pl[0]?.id||st[0]?.id||'');
@@ -356,7 +374,7 @@ function renderRecords(){
   const nm=r=>players.find(p=>p.id===r.p)?.name||r.name;
   const del=r=>`<button class="danger" data-rdel="${esc(r.id)}">Elimina</button>`;
   for(const t of ['max','bc']){
-    const el=$('#rb-'+t),list=records.filter(r=>r.type===t).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.ts-b.ts);
+    const el=$('#rb-'+t),list=RC().filter(r=>r.type===t).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.ts-b.ts);
     let h=`<h3>${RT[t].t}</h3>`;
     if(!list.length){el.innerHTML=h+`<div class="empty">${t==='bc'?'Ancora nessun BC. Aggiungilo qui sopra quando capita.':'Ancora nessun record. Aggiungilo qui sopra quando capita.'}</div>`;continue}
     if(t==='bc'){
@@ -389,13 +407,41 @@ $('#rform').addEventListener('submit',async e=>{e.preventDefault();const msg=$('
   if(v<1||v>RT[t].cap){msg.textContent='Il punteggio di un round va da 1 a 240.';return}
   if(!date){msg.textContent='Inserisci la data.';return}
   if(!db){msg.textContent='Salvataggio non disponibile in questa vista.';return}
-  const mine=records.filter(r=>r.type==='bc'&&r.p===pid).length,prev=Math.max(0,...records.filter(r=>r.type===t).map(r=>r.value));
-  try{await db.collection('records').add({type:t,p:pid,name:p.name,value:v,date,ts:Date.now()});$('#rval').value='';
+  const cr=records.filter(inCur),mine=cr.filter(r=>r.type==='bc'&&r.p===pid).length,prev=Math.max(0,...cr.filter(r=>r.type===t).map(r=>r.value));
+  try{await db.collection('records').add({type:t,p:pid,name:p.name,value:v,date,season:curSeason()?.id||'',ts:Date.now()});$('#rval').value='';
     msg.className='msg ok';msg.textContent=t==='bc'?`BC aggiunto a ${p.name}: ora sono ${mine+1}.`:v>prev?`Nuovo record! ${p.name} con ${v}.`:`Salvato: ${p.name} ${v} (record attuale ${prev}).`}
   catch(err){msg.textContent=werr(err)}});
 document.querySelector('#v-record .grid2').addEventListener('click',e=>{const b=e.target.closest('[data-rdel]');if(!b)return;armed(b,async()=>{b.disabled=true;try{await db.collection('records').doc(b.dataset.rdel).delete()}catch(err){note(werr(err),1);b.disabled=false}})});
 
-function renderAll(){const st=compute();renderBoard(st);renderChips();renderHistory();renderPlayers();renderStats(st);renderRecords()}
+const pl=(n,a,b)=>n+' '+(n===1?a:b);
+function seasonDefault(){const d=new Date(),y=d.getMonth()>=7?d.getFullYear():d.getFullYear()-1;return y+'/'+String((y+1)%100).padStart(2,'0')}
+function nextName(n){const m=/^(\d{4})\/\d{2}$/.exec(n);if(!m)return '';const y=+m[1]+1;return y+'/'+String((y+1)%100).padStart(2,'0')}
+function renderSeasons(){
+  const cur=curSeason(),ss=$('#sseason'),v=viewSeason();
+  ss.innerHTML=seasons.slice().reverse().map(x=>`<option value="${esc(x.id)}">${esc(x.name)}${x.status==='open'?' (in corso)':''}</option>`).join('')+'<option value="all">Tutte le stagioni</option>';ss.value=v;
+  $('#hseason').textContent=cur?' · Stagione '+cur.name:'';
+  const cnt=id=>matches.filter(m=>seasonOf(m)===id).length,rcnt=id=>records.filter(r=>seasonOf(r)===id).length;
+  const el=$('#scur');
+  const busy=el.contains(document.activeElement)&&document.activeElement.tagName==='INPUT';
+  if(busy){}else if(!cur){el.innerHTML=`<p class="muted" style="margin-top:0">Nessuna stagione in corso.${seasons.length?'':' Le partite e i record già inseriti finiranno nella prima stagione.'}</p>
+    <form id="snew" class="row"><div><label for="sname">Nome stagione</label><input id="sname" maxlength="20" value="${esc(seasons.length?nextName(seasons[seasons.length-1].name)||seasonDefault():seasonDefault())}"></div><button class="primary" type="submit" style="flex:0 0 auto">Inizia stagione</button></form><div class="msg" id="smsg" role="status"></div>`}
+  else{el.innerHTML=`<div class="scur"><div class="muted small">Stagione in corso</div><div class="big">${esc(cur.name)}</div><p class="muted" style="margin:4px 0 18px">Iniziata il ${esc(fdate(cur.start))} · ${pl(cnt(cur.id),'partita','partite')} · ${rcnt(cur.id)} record e BC</p></div>
+    <p style="margin:0 0 10px">Archiviando la stagione, classifica e record ripartono da zero. Quelli vecchi restano consultabili in Statistiche scegliendo la stagione.</p>
+    <form id="snew" class="row"><div><label for="sname">Nome nuova stagione</label><input id="sname" maxlength="20" value="${esc(nextName(cur.name)||'')}"></div><button class="primary" type="submit" style="flex:0 0 auto">Archivia ${esc(cur.name)} e inizia la nuova</button></form><div class="msg" id="smsg" role="status"></div>`}
+  const arch=seasons.filter(x=>x.status==='archived').reverse();
+  $('#sarch').innerHTML=arch.length?arch.map(x=>`<li><span class="n">${esc(x.name)}</span><span class="muted small">${esc(fdate(x.start))} – ${x.end?esc(fdate(x.end)):'?'}</span><span class="muted small">${pl(cnt(x.id),'partita','partite')}</span></li>`).join(''):'<li class="muted">Nessuna stagione archiviata.</li>'}
+$('#sseason').addEventListener('change',e=>{selSeason=e.target.value;renderAll()});
+$('#scur').addEventListener('submit',async e=>{e.preventDefault();const msg=$('#smsg'),btn=e.target.querySelector('button'),name=$('#sname').value.trim(),cur=curSeason();msg.className='msg bad';
+  if(!name){msg.textContent='Scrivi il nome della stagione.';return}
+  if(seasons.some(x=>x.name===name)){msg.textContent='Esiste già una stagione con questo nome.';return}
+  if(!db){msg.textContent='Salvataggio non disponibile in questa vista.';return}
+  const go=async()=>{btn.disabled=true;try{
+    if(cur)await db.collection('seasons').doc(cur.id).update({status:'archived',end:today()});
+    await db.collection('seasons').add({name,start:today(),status:'open',ts:Date.now()});selSeason=null}
+    catch(err){msg.textContent=werr(err);btn.disabled=false}};
+  if(cur){armed(btn,go)}else go()});
+
+function renderAll(){renderSeasons();const st=compute();renderBoard(st);renderChips();renderHistory();renderPlayers();renderStats(st);renderRecords()}
 
 $('#rdate').value=$('#mdate').value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 route();renderAll();
@@ -405,10 +451,11 @@ route();renderAll();
   try{if(!window.firebase||!FIREBASE_CONFIG.projectId||FIREBASE_CONFIG.projectId.startsWith('INCOLLA'))throw 0;firebase.initializeApp(FIREBASE_CONFIG);db=firebase.firestore()}catch(e){db=null}
   if(!db){clearTimeout(timer);note('Firebase non è configurato: incolla la configurazione del tuo progetto in cima allo script.',1);return}
   const fail=e=>{clearTimeout(timer);note('Impossibile caricare i dati ('+(e&&e.code||'errore')+').',1)};
-  const done=s=>{if(gotP&&gotM&&gotR&&!s.metadata.fromCache){clearTimeout(timer);note('')}renderAll()};
+  const done=s=>{if(gotP&&gotM&&gotR&&gotS&&!s.metadata.fromCache){clearTimeout(timer);note('')}renderAll()};
   db.collection('players').onSnapshot(s=>{players=s.docs.map(d=>({id:d.id,name:String(d.data().name||'?')})).sort((a,b)=>a.name.localeCompare(b.name,'it'));gotP=true;done(s)},fail);
-  db.collection('matches').onSnapshot(s=>{matches=s.docs.map(d=>{const x=d.data();return{id:d.id,date:String(x.date||''),game:String(x.game||''),winner:x.winner,ts:+x.ts||0,rounds:+x.rounds||0,results:Array.isArray(x.results)?x.results:[]}});gotM=true;done(s)},fail);
-  db.collection('records').onSnapshot(s=>{records=s.docs.map(d=>{const x=d.data();return{id:d.id,type:x.type==='bc'?'bc':'max',p:String(x.p||''),name:String(x.name||'?'),value:+x.value||0,date:String(x.date||''),ts:+x.ts||0}}).filter(r=>r.value>0);gotR=true;done(s)},fail);
+  db.collection('matches').onSnapshot(s=>{matches=s.docs.map(d=>{const x=d.data();return{id:d.id,date:String(x.date||''),game:String(x.game||''),winner:x.winner,ts:+x.ts||0,rounds:+x.rounds||0,season:String(x.season||''),results:Array.isArray(x.results)?x.results:[]}});gotM=true;done(s)},fail);
+  db.collection('seasons').onSnapshot(s=>{seasons=s.docs.map(d=>{const x=d.data();return{id:d.id,name:String(x.name||'?'),start:String(x.start||''),end:String(x.end||''),status:x.status==='archived'?'archived':'open',ts:+x.ts||0}}).sort((a,b)=>a.ts-b.ts);gotS=true;done(s)},fail);
+  db.collection('records').onSnapshot(s=>{records=s.docs.map(d=>{const x=d.data();return{id:d.id,type:x.type==='bc'?'bc':'max',p:String(x.p||''),name:String(x.name||'?'),value:+x.value||0,date:String(x.date||''),season:String(x.season||''),ts:+x.ts||0}}).filter(r=>r.value>0);gotR=true;done(s)},fail);
 })();
 }
 </script>
