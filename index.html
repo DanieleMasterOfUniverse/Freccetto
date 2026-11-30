@@ -244,6 +244,19 @@ button.primary:hover{box-shadow:0 0 0 3px rgba(56,189,248,.25),0 0 16px rgba(56,
 /* piè di pagina come l'insegna */
 footer.ver{max-width:none;margin-top:8px;padding:22px max(5vw,16px);background:var(--navy);color:#9fbbe0;border-radius:28px 28px 0 0}
 footer.ver b{color:#effcff;font-family:'Tilt Neon',Nunito,sans-serif;font-weight:400;font-size:15px;letter-spacing:.06em;text-shadow:0 0 4px #fff,0 0 10px #3ec8ff,0 0 22px #1a7dff}
+
+/* ---- v0.1.2: classifica su telefono, posizione grande a sinistra su tutta la riga ---- */
+@media(max-width:600px){
+  #board .stack tr{grid-template-columns:52px minmax(0,1fr);column-gap:14px;align-items:center}
+  #board .stack td{grid-column:2}
+  #board .stack td.rk{grid-column:1;grid-row:1/span 6;align-self:stretch;display:grid;place-items:center;padding:0;
+    font:800 28px/1 Nunito,system-ui,sans-serif;color:var(--acci);background:var(--accs);border-radius:14px}
+  #board .stack td.rk::before,#board .stack td.name::before{display:none}
+  #board .stack td.name{padding-inline-start:0;font-size:17px;padding-bottom:4px}
+  #board .stack td:not(.rk):not(.name){padding-inline-start:6.5em}
+  #board .stack td:not(.rk):not(.name)::before{width:6em;margin-inline-start:-6.5em}
+  #board .stack td.top1{background:var(--navy);color:#effcff;text-shadow:0 0 4px #fff,0 0 12px #3ec8ff;box-shadow:0 0 0 1.5px rgba(95,212,255,.55),0 0 14px -4px rgba(56,189,248,.6)}
+}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -385,7 +398,7 @@ footer.ver b{color:#effcff;font-family:'Tilt Neon',Nunito,sans-serif;font-weight
 <footer class="ver">The Freccetto of SUI · <b id="appver"></b></footer>
 <script>
 // ====== VERSIONE DEL SITO: aumentala ad ogni aggiornamento ======
-const APP_VERSION = '0.1.1';
+const APP_VERSION = '0.1.2';
 // ================================================================
 document.getElementById('appver').textContent = 'v' + APP_VERSION;
 </script>
@@ -489,7 +502,7 @@ function renderBoard(st){
   if(!players.length){setHTML($('#board'),'<div class="empty">Nessun giocatore ancora. <a href="#giocatori">Aggiungi i giocatori</a>, poi registra la prima partita.</div>');return}
   if(!pl.length){setHTML($('#board'),'<div class="empty">Nessuna partita registrata. <a href="#partita">Inserisci la prima partita</a>.</div>');return}
   setHTML($('#board'),`<div class="card" style="padding:6px 12px"><table class="stack"><thead><tr><th>#</th><th>Giocatore</th><th>Partite</th><th>Vinte</th><th>% vinte</th><th>Ultime 5</th></tr></thead><tbody>`+
-    list.map((s,i)=>`<tr><td class="num">${s.pg&&(k!=='pct'||s.ok)?i+1:'–'}</td><td class="name"><span class="who">${av(s.name)}${esc(s.name)}</span></td><td class="num">${cup(s.pg)}</td><td class="num">${cup(s.w)}</td><td class="num${s.pg&&!s.ok?' muted':''}"${s.pg&&!s.ok?' title="Non valida: meno del 30% delle partite"':''}>${s.pg?cup(Math.round(s.pct*100))+'%'+(s.ok?'':'*')+' <span class="muted small">('+s.w+'/'+s.pg+')</span>'+(s.ok?`<span class="pbar"><i style="width:${Math.round(s.pct*100)}%"></i></span>`:''):'–'}</td><td class="form">${s.form.slice(-5).map(f=>`<span class="f${f}" title="${f==='V'?'Vinta':'Persa'}">${f}</span>`).join('')}</td></tr>`).join('')+'</tbody></table></div>'+(pl.some(s=>!s.ok)?`<p class="muted small">* % vittorie non valida per la classifica: servono almeno ${pl[0].minPg} partite giocate su ${pl[0].tot} della stagione (30%).</p>`:''))}
+    list.map((s,i)=>`<tr><td class="num rk${s.pg&&(k!=='pct'||s.ok)&&i<3?' top'+(i+1):''}">${s.pg&&(k!=='pct'||s.ok)?i+1:'–'}</td><td class="name"><span class="who">${av(s.name)}${esc(s.name)}</span></td><td class="num">${cup(s.pg)}</td><td class="num">${cup(s.w)}</td><td class="num${s.pg&&!s.ok?' muted':''}"${s.pg&&!s.ok?' title="Non valida: meno del 30% delle partite"':''}>${s.pg?cup(Math.round(s.pct*100))+'%'+(s.ok?'':'*')+' <span class="muted small">('+s.w+'/'+s.pg+')</span>'+(s.ok?`<span class="pbar"><i style="width:${Math.round(s.pct*100)}%"></i></span>`:''):'–'}</td><td class="form">${s.form.slice(-5).map(f=>`<span class="f${f}" title="${f==='V'?'Vinta':'Persa'}">${f}</span>`).join('')}</td></tr>`).join('')+'</tbody></table></div>'+(pl.some(s=>!s.ok)?`<p class="muted small">* % vittorie non valida per la classifica: servono almeno ${pl[0].minPg} partite giocate su ${pl[0].tot} della stagione (30%).</p>`:''))}
 
 let chipKey='';
 function renderChips(force){
