@@ -24,7 +24,11 @@ h1{margin:0;font-size:clamp(32px,5vw,44px);line-height:1.05;font-weight:700}
 .top p{margin:0;color:#b9c2bd;font-size:15px}
 nav{max-width:1100px;margin:16px auto 0;display:flex;gap:4px;overflow-x:auto}
 nav a{flex:none;color:#c9d0cc;text-decoration:none;padding:12px 16px;border-radius:10px 10px 0 0;font-weight:600;font-size:15px}
+nav a{font-size:17px;padding:12px 22px}
 nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+nav.sub{max-width:none;margin:0 0 22px;gap:8px;flex-wrap:wrap;overflow:visible}
+nav.sub a{color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:0 16px;min-height:40px;display:flex;align-items:center;font-size:15px}
+nav.sub a[aria-current=page]{background:var(--red);border-color:var(--red);color:#fff}
 nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 main{max-width:1100px;margin:auto;padding:28px max(5vw,16px) 64px}
 h2{font-size:30px;line-height:1.05;margin:0 0 16px;font-weight:700;text-wrap:balance}
@@ -108,11 +112,12 @@ details summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--muted)
     <div><h1>The Freccetto of SUI</h1><p>Classifica e statistiche del gruppo</p></div>
   </div>
   <nav aria-label="Sezioni">
-    <a href="#classifica">Classifica</a><a href="#partita">Nuova partita</a><a href="#storico">Partite</a><a href="#record">Record</a><a href="#stats">Statistiche</a><a href="#giocatori">Giocatori</a>
+    <a href="#partita" data-g="ins">Inserisci</a><a href="#classifica" data-g="stat">Statistiche</a>
   </nav>
 </header>
 <main>
   <div id="status" class="status" hidden></div>
+  <nav class="sub" id="subnav" aria-label="Sottosezioni"></nav>
 
   <section class="view" id="v-classifica">
     <div id="podium"></div>
@@ -146,8 +151,8 @@ details summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--muted)
     <div id="history"></div>
   </section>
 
-  <section class="view" id="v-record" hidden>
-    <h2>Record</h2>
+  <section class="view" id="v-nuovo-record" hidden>
+    <h2>Record e BC</h2>
     <form id="rform" class="card">
       <div class="row">
         <div><label for="rtype">Tipo di record</label><select id="rtype"><option value="max">Punteggio massimo (un round)</option><option value="bc">BC</option></select></div>
@@ -158,14 +163,19 @@ details summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--muted)
       </div>
       <div class="msg" id="rmsg" role="status"></div>
     </form>
-    <div class="grid2" style="margin-top:16px">
+    <p class="muted small">Classifiche e storico dei record sono in <a href="#record">Statistiche › Record e BC</a>.</p>
+  </section>
+
+  <section class="view" id="v-record" hidden>
+    <h2>Record e BC</h2>
+    <div class="grid2">
       <div class="card rboard" id="rb-max"></div>
       <div class="card rboard" id="rb-bc"></div>
     </div>
   </section>
 
   <section class="view" id="v-stats" hidden>
-    <h2>In evidenza</h2>
+    <h2>Medie e curiosità</h2>
     <div class="recs" id="recs"></div>
     <div class="grid2">
       <div class="card"><h2 style="font-size:24px">Media per giocatore</h2><div class="bars" id="bars"></div></div>
@@ -209,10 +219,12 @@ const draft={},sel=new Set();let winner='';
 function note(t,err){const s=$('#status');s.textContent=t;s.className='status'+(err?' err':'');s.hidden=!t}
 function werr(e){const c=e&&e.code;return c==='permission-denied'?'Salvataggio rifiutato: controlla le regole di Firestore.':c==='resource-exhausted'?'Limite giornaliero gratuito raggiunto, riprova domani.':'Salvataggio non riuscito, riprova.'}
 
-const views=['classifica','partita','storico','record','stats','giocatori'];
-function route(){const h=location.hash.slice(1),v=views.includes(h)?h:'classifica';
+const GROUPS={ins:[['partita','Partita'],['nuovo-record','Record e BC'],['giocatori','Giocatori']],stat:[['classifica','Classifica'],['record','Record e BC'],['storico','Partite giocate'],['stats','Medie']]};
+const views=[...GROUPS.ins,...GROUPS.stat].map(x=>x[0]);
+function route(){const h=location.hash.slice(1),v=views.includes(h)?h:'classifica',g=GROUPS.ins.some(x=>x[0]===v)?'ins':'stat';
   document.querySelectorAll('.view').forEach(e=>e.hidden=e.id!=='v-'+v);
-  document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false'));
+  document.querySelectorAll('header nav a').forEach(a=>a.setAttribute('aria-current',a.dataset.g===g?'page':'false'));
+  $('#subnav').innerHTML=GROUPS[g].map(([id,l])=>`<a href="#${id}"${id===v?' aria-current="page"':''}>${l}</a>`).join('');
   if(v==='stats')drawTrend()}
 addEventListener('hashchange',route);
 
