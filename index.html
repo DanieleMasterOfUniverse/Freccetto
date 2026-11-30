@@ -160,14 +160,50 @@ nav.sub a{transition:background .2s}
 @media(max-width:700px){.prow{grid-template-columns:minmax(0,1fr)}.prow .pn{grid-column:1/-1}.prow .win{grid-column:1/-1}.match{grid-template-columns:minmax(0,1fr) auto}.match .res{grid-column:1/-1}.grid2{grid-template-columns:minmax(0,1fr)}.bars .b{grid-template-columns:90px minmax(0,1fr) 48px}}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--muted)}.stack td:empty{display:none}.step .pos{font-size:28px}.s1{min-height:140px}.s2{min-height:115px}.s3{min-height:95px}}
 @media(prefers-reduced-motion:no-preference){.bars .t i{transition:width .5s ease}}
+
+/* ---- animazioni ---- */
+.logo{position:relative;flex:none;display:grid}
+.top .dart{position:absolute;left:50%;top:50%;width:38px;height:12px;margin-top:-6px;filter:none;transform-origin:0 50%;rotate:-32deg;pointer-events:none;z-index:2;overflow:visible}
+.dart .dt{fill:light-dark(#8d99ab,#c3ccd9)}.dart .db{fill:var(--acci)}.dart .ds{fill:light-dark(#3a4a63,#dbe4f1)}.dart .dfl{fill:#e0574f}
+.logo::after{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid var(--acc);opacity:0;pointer-events:none}
+nav.has-pill a[aria-current=page]{background:transparent!important;box-shadow:none!important}
+nav.has-pill a{position:relative;z-index:1;transition:color .25s}
+nav.sub{position:relative}
+.pill{position:absolute;left:0;top:0;z-index:0;pointer-events:none;border-radius:14px;background:var(--bg);box-shadow:0 -2px 10px var(--glow)}
+nav.sub .pill{border-radius:999px;background:var(--accs);box-shadow:none}
+.pill.go{transition:transform .38s cubic-bezier(.3,.8,.3,1),width .38s cubic-bezier(.3,.8,.3,1),height .38s}
+.confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+@keyframes rise{from{opacity:0;transform:translate(var(--dx,0),6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){
+  .top .dart{animation:dartIn .62s cubic-bezier(.35,.55,.45,1) .3s both,dartWob .55s ease-out .92s}
+  .logo>svg:first-child{animation:hit .35s ease-out .9s}
+  .logo::after{animation:ring .7s ease-out .9s}
+  body:not(.noanim) .podium .step{animation:podUp .7s cubic-bezier(.2,.9,.3,1.04) backwards}
+  .podium .s3{animation-delay:.05s!important}.podium .s2{animation-delay:.2s!important}.podium .s1{animation-delay:.35s!important}
+  body:not(.noanim) .podium .trophy-ic{animation:pop .55s cubic-bezier(.3,1.7,.5,1) backwards}
+  .podium .s3 .trophy-ic{animation-delay:.45s!important}.podium .s2 .trophy-ic{animation-delay:.6s!important}.podium .s1 .trophy-ic{animation-delay:.78s!important}
+  body:not(.noanim) .podium .s1 .trophy-ic{animation:pop .55s cubic-bezier(.3,1.7,.5,1) .78s backwards,shine 2.4s ease-in-out 1.4s 1}
+  body.noanim :is(#podium,#board,#rb-max,#rb-bc){opacity:0}
+  #podium,#board,#rb-max,#rb-bc{transition:opacity .3s}
+  body:not(.noanim) .pbar i{animation:grow .9s cubic-bezier(.3,.8,.3,1) .15s backwards}
+  body:not(.noanim) .rnow .trophy{display:inline-block;animation:pop .55s cubic-bezier(.3,1.7,.5,1) .1s backwards}
+}
+@keyframes dartIn{from{translate:62vw -90px;rotate:-8deg;opacity:0}12%{opacity:1}to{translate:0 0;rotate:-32deg;opacity:1}}
+@keyframes dartWob{0%{rotate:-32deg}20%{rotate:-39deg}45%{rotate:-27deg}70%{rotate:-34deg}100%{rotate:-32deg}}
+@keyframes hit{40%{transform:scale(.9) translateX(-2px)}100%{transform:none}}
+@keyframes ring{from{opacity:.7;transform:scale(.7)}to{opacity:0;transform:scale(1.7)}}
+@keyframes podUp{from{clip-path:inset(100% -30px -40px -30px);transform:translateY(28px)}to{clip-path:inset(0 -30px -40px -30px);transform:none}}
+@keyframes pop{from{transform:scale(0) rotate(-25deg);opacity:0}}
+@keyframes shine{0%,100%{filter:drop-shadow(0 6px 10px rgba(0,0,0,.18))}50%{filter:drop-shadow(0 0 14px rgba(242,194,48,.9))}}
+@keyframes grow{from{width:0}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
-<body>
+<body class="noanim">
 <header>
   <svg class="deco" viewBox="0 0 400 400" aria-hidden="true"><path d="M176.5,51.8 L170.3,12.3 A190,190 0 0 1 229.7,12.3 L223.5,51.8 A150,150 0 0 0 176.5,51.8Z" class="w2"/><path d="M223.5,51.8 L229.7,12.3 A190,190 0 0 1 286.3,30.7 L268.1,66.3 A150,150 0 0 0 223.5,51.8Z" class="w1"/><path d="M268.1,66.3 L286.3,30.7 A190,190 0 0 1 334.4,65.6 L306.1,93.9 A150,150 0 0 0 268.1,66.3Z" class="w2"/><path d="M306.1,93.9 L334.4,65.6 A190,190 0 0 1 369.3,113.7 L333.7,131.9 A150,150 0 0 0 306.1,93.9Z" class="w1"/><path d="M333.7,131.9 L369.3,113.7 A190,190 0 0 1 387.7,170.3 L348.2,176.5 A150,150 0 0 0 333.7,131.9Z" class="w2"/><path d="M348.2,176.5 L387.7,170.3 A190,190 0 0 1 387.7,229.7 L348.2,223.5 A150,150 0 0 0 348.2,176.5Z" class="w1"/><path d="M348.2,223.5 L387.7,229.7 A190,190 0 0 1 369.3,286.3 L333.7,268.1 A150,150 0 0 0 348.2,223.5Z" class="w2"/><path d="M333.7,268.1 L369.3,286.3 A190,190 0 0 1 334.4,334.4 L306.1,306.1 A150,150 0 0 0 333.7,268.1Z" class="w1"/><path d="M306.1,306.1 L334.4,334.4 A190,190 0 0 1 286.3,369.3 L268.1,333.7 A150,150 0 0 0 306.1,306.1Z" class="w2"/><path d="M268.1,333.7 L286.3,369.3 A190,190 0 0 1 229.7,387.7 L223.5,348.2 A150,150 0 0 0 268.1,333.7Z" class="w1"/><path d="M223.5,348.2 L229.7,387.7 A190,190 0 0 1 170.3,387.7 L176.5,348.2 A150,150 0 0 0 223.5,348.2Z" class="w2"/><path d="M176.5,348.2 L170.3,387.7 A190,190 0 0 1 113.7,369.3 L131.9,333.7 A150,150 0 0 0 176.5,348.2Z" class="w1"/><path d="M131.9,333.7 L113.7,369.3 A190,190 0 0 1 65.6,334.4 L93.9,306.1 A150,150 0 0 0 131.9,333.7Z" class="w2"/><path d="M93.9,306.1 L65.6,334.4 A190,190 0 0 1 30.7,286.3 L66.3,268.1 A150,150 0 0 0 93.9,306.1Z" class="w1"/><path d="M66.3,268.1 L30.7,286.3 A190,190 0 0 1 12.3,229.7 L51.8,223.5 A150,150 0 0 0 66.3,268.1Z" class="w2"/><path d="M51.8,223.5 L12.3,229.7 A190,190 0 0 1 12.3,170.3 L51.8,176.5 A150,150 0 0 0 51.8,223.5Z" class="w1"/><path d="M51.8,176.5 L12.3,170.3 A190,190 0 0 1 30.7,113.7 L66.3,131.9 A150,150 0 0 0 51.8,176.5Z" class="w2"/><path d="M66.3,131.9 L30.7,113.7 A190,190 0 0 1 65.6,65.6 L93.9,93.9 A150,150 0 0 0 66.3,131.9Z" class="w1"/><path d="M93.9,93.9 L65.6,65.6 A190,190 0 0 1 113.7,30.7 L131.9,66.3 A150,150 0 0 0 93.9,93.9Z" class="w2"/><path d="M131.9,66.3 L113.7,30.7 A190,190 0 0 1 170.3,12.3 L176.5,51.8 A150,150 0 0 0 131.9,66.3Z" class="w1"/><path d="M182.8,91.4 L176.5,51.8 A150,150 0 0 1 223.5,51.8 L217.2,91.4 A110,110 0 0 0 182.8,91.4Z" class="w1"/><path d="M217.2,91.4 L223.5,51.8 A150,150 0 0 1 268.1,66.3 L249.9,102.0 A110,110 0 0 0 217.2,91.4Z" class="w2"/><path d="M249.9,102.0 L268.1,66.3 A150,150 0 0 1 306.1,93.9 L277.8,122.2 A110,110 0 0 0 249.9,102.0Z" class="w1"/><path d="M277.8,122.2 L306.1,93.9 A150,150 0 0 1 333.7,131.9 L298.0,150.1 A110,110 0 0 0 277.8,122.2Z" class="w2"/><path d="M298.0,150.1 L333.7,131.9 A150,150 0 0 1 348.2,176.5 L308.6,182.8 A110,110 0 0 0 298.0,150.1Z" class="w1"/><path d="M308.6,182.8 L348.2,176.5 A150,150 0 0 1 348.2,223.5 L308.6,217.2 A110,110 0 0 0 308.6,182.8Z" class="w2"/><path d="M308.6,217.2 L348.2,223.5 A150,150 0 0 1 333.7,268.1 L298.0,249.9 A110,110 0 0 0 308.6,217.2Z" class="w1"/><path d="M298.0,249.9 L333.7,268.1 A150,150 0 0 1 306.1,306.1 L277.8,277.8 A110,110 0 0 0 298.0,249.9Z" class="w2"/><path d="M277.8,277.8 L306.1,306.1 A150,150 0 0 1 268.1,333.7 L249.9,298.0 A110,110 0 0 0 277.8,277.8Z" class="w1"/><path d="M249.9,298.0 L268.1,333.7 A150,150 0 0 1 223.5,348.2 L217.2,308.6 A110,110 0 0 0 249.9,298.0Z" class="w2"/><path d="M217.2,308.6 L223.5,348.2 A150,150 0 0 1 176.5,348.2 L182.8,308.6 A110,110 0 0 0 217.2,308.6Z" class="w1"/><path d="M182.8,308.6 L176.5,348.2 A150,150 0 0 1 131.9,333.7 L150.1,298.0 A110,110 0 0 0 182.8,308.6Z" class="w2"/><path d="M150.1,298.0 L131.9,333.7 A150,150 0 0 1 93.9,306.1 L122.2,277.8 A110,110 0 0 0 150.1,298.0Z" class="w1"/><path d="M122.2,277.8 L93.9,306.1 A150,150 0 0 1 66.3,268.1 L102.0,249.9 A110,110 0 0 0 122.2,277.8Z" class="w2"/><path d="M102.0,249.9 L66.3,268.1 A150,150 0 0 1 51.8,223.5 L91.4,217.2 A110,110 0 0 0 102.0,249.9Z" class="w1"/><path d="M91.4,217.2 L51.8,223.5 A150,150 0 0 1 51.8,176.5 L91.4,182.8 A110,110 0 0 0 91.4,217.2Z" class="w2"/><path d="M91.4,182.8 L51.8,176.5 A150,150 0 0 1 66.3,131.9 L102.0,150.1 A110,110 0 0 0 91.4,182.8Z" class="w1"/><path d="M102.0,150.1 L66.3,131.9 A150,150 0 0 1 93.9,93.9 L122.2,122.2 A110,110 0 0 0 102.0,150.1Z" class="w2"/><path d="M122.2,122.2 L93.9,93.9 A150,150 0 0 1 131.9,66.3 L150.1,102.0 A110,110 0 0 0 122.2,122.2Z" class="w1"/><path d="M150.1,102.0 L131.9,66.3 A150,150 0 0 1 176.5,51.8 L182.8,91.4 A110,110 0 0 0 150.1,102.0Z" class="w2"/><path d="M189.0,130.9 L182.8,91.4 A110,110 0 0 1 217.2,91.4 L211.0,130.9 A70,70 0 0 0 189.0,130.9Z" class="w2"/><path d="M211.0,130.9 L217.2,91.4 A110,110 0 0 1 249.9,102.0 L231.8,137.6 A70,70 0 0 0 211.0,130.9Z" class="w1"/><path d="M231.8,137.6 L249.9,102.0 A110,110 0 0 1 277.8,122.2 L249.5,150.5 A70,70 0 0 0 231.8,137.6Z" class="w2"/><path d="M249.5,150.5 L277.8,122.2 A110,110 0 0 1 298.0,150.1 L262.4,168.2 A70,70 0 0 0 249.5,150.5Z" class="w1"/><path d="M262.4,168.2 L298.0,150.1 A110,110 0 0 1 308.6,182.8 L269.1,189.0 A70,70 0 0 0 262.4,168.2Z" class="w2"/><path d="M269.1,189.0 L308.6,182.8 A110,110 0 0 1 308.6,217.2 L269.1,211.0 A70,70 0 0 0 269.1,189.0Z" class="w1"/><path d="M269.1,211.0 L308.6,217.2 A110,110 0 0 1 298.0,249.9 L262.4,231.8 A70,70 0 0 0 269.1,211.0Z" class="w2"/><path d="M262.4,231.8 L298.0,249.9 A110,110 0 0 1 277.8,277.8 L249.5,249.5 A70,70 0 0 0 262.4,231.8Z" class="w1"/><path d="M249.5,249.5 L277.8,277.8 A110,110 0 0 1 249.9,298.0 L231.8,262.4 A70,70 0 0 0 249.5,249.5Z" class="w2"/><path d="M231.8,262.4 L249.9,298.0 A110,110 0 0 1 217.2,308.6 L211.0,269.1 A70,70 0 0 0 231.8,262.4Z" class="w1"/><path d="M211.0,269.1 L217.2,308.6 A110,110 0 0 1 182.8,308.6 L189.0,269.1 A70,70 0 0 0 211.0,269.1Z" class="w2"/><path d="M189.0,269.1 L182.8,308.6 A110,110 0 0 1 150.1,298.0 L168.2,262.4 A70,70 0 0 0 189.0,269.1Z" class="w1"/><path d="M168.2,262.4 L150.1,298.0 A110,110 0 0 1 122.2,277.8 L150.5,249.5 A70,70 0 0 0 168.2,262.4Z" class="w2"/><path d="M150.5,249.5 L122.2,277.8 A110,110 0 0 1 102.0,249.9 L137.6,231.8 A70,70 0 0 0 150.5,249.5Z" class="w1"/><path d="M137.6,231.8 L102.0,249.9 A110,110 0 0 1 91.4,217.2 L130.9,211.0 A70,70 0 0 0 137.6,231.8Z" class="w2"/><path d="M130.9,211.0 L91.4,217.2 A110,110 0 0 1 91.4,182.8 L130.9,189.0 A70,70 0 0 0 130.9,211.0Z" class="w1"/><path d="M130.9,189.0 L91.4,182.8 A110,110 0 0 1 102.0,150.1 L137.6,168.2 A70,70 0 0 0 130.9,189.0Z" class="w2"/><path d="M137.6,168.2 L102.0,150.1 A110,110 0 0 1 122.2,122.2 L150.5,150.5 A70,70 0 0 0 137.6,168.2Z" class="w1"/><path d="M150.5,150.5 L122.2,122.2 A110,110 0 0 1 150.1,102.0 L168.2,137.6 A70,70 0 0 0 150.5,150.5Z" class="w2"/><path d="M168.2,137.6 L150.1,102.0 A110,110 0 0 1 182.8,91.4 L189.0,130.9 A70,70 0 0 0 168.2,137.6Z" class="w1"/><path d="M195.3,170.4 L189.0,130.9 A70,70 0 0 1 211.0,130.9 L204.7,170.4 A30,30 0 0 0 195.3,170.4Z" class="w1"/><path d="M204.7,170.4 L211.0,130.9 A70,70 0 0 1 231.8,137.6 L213.6,173.3 A30,30 0 0 0 204.7,170.4Z" class="w2"/><path d="M213.6,173.3 L231.8,137.6 A70,70 0 0 1 249.5,150.5 L221.2,178.8 A30,30 0 0 0 213.6,173.3Z" class="w1"/><path d="M221.2,178.8 L249.5,150.5 A70,70 0 0 1 262.4,168.2 L226.7,186.4 A30,30 0 0 0 221.2,178.8Z" class="w2"/><path d="M226.7,186.4 L262.4,168.2 A70,70 0 0 1 269.1,189.0 L229.6,195.3 A30,30 0 0 0 226.7,186.4Z" class="w1"/><path d="M229.6,195.3 L269.1,189.0 A70,70 0 0 1 269.1,211.0 L229.6,204.7 A30,30 0 0 0 229.6,195.3Z" class="w2"/><path d="M229.6,204.7 L269.1,211.0 A70,70 0 0 1 262.4,231.8 L226.7,213.6 A30,30 0 0 0 229.6,204.7Z" class="w1"/><path d="M226.7,213.6 L262.4,231.8 A70,70 0 0 1 249.5,249.5 L221.2,221.2 A30,30 0 0 0 226.7,213.6Z" class="w2"/><path d="M221.2,221.2 L249.5,249.5 A70,70 0 0 1 231.8,262.4 L213.6,226.7 A30,30 0 0 0 221.2,221.2Z" class="w1"/><path d="M213.6,226.7 L231.8,262.4 A70,70 0 0 1 211.0,269.1 L204.7,229.6 A30,30 0 0 0 213.6,226.7Z" class="w2"/><path d="M204.7,229.6 L211.0,269.1 A70,70 0 0 1 189.0,269.1 L195.3,229.6 A30,30 0 0 0 204.7,229.6Z" class="w1"/><path d="M195.3,229.6 L189.0,269.1 A70,70 0 0 1 168.2,262.4 L186.4,226.7 A30,30 0 0 0 195.3,229.6Z" class="w2"/><path d="M186.4,226.7 L168.2,262.4 A70,70 0 0 1 150.5,249.5 L178.8,221.2 A30,30 0 0 0 186.4,226.7Z" class="w1"/><path d="M178.8,221.2 L150.5,249.5 A70,70 0 0 1 137.6,231.8 L173.3,213.6 A30,30 0 0 0 178.8,221.2Z" class="w2"/><path d="M173.3,213.6 L137.6,231.8 A70,70 0 0 1 130.9,211.0 L170.4,204.7 A30,30 0 0 0 173.3,213.6Z" class="w1"/><path d="M170.4,204.7 L130.9,211.0 A70,70 0 0 1 130.9,189.0 L170.4,195.3 A30,30 0 0 0 170.4,204.7Z" class="w2"/><path d="M170.4,195.3 L130.9,189.0 A70,70 0 0 1 137.6,168.2 L173.3,186.4 A30,30 0 0 0 170.4,195.3Z" class="w1"/><path d="M173.3,186.4 L137.6,168.2 A70,70 0 0 1 150.5,150.5 L178.8,178.8 A30,30 0 0 0 173.3,186.4Z" class="w2"/><path d="M178.8,178.8 L150.5,150.5 A70,70 0 0 1 168.2,137.6 L186.4,173.3 A30,30 0 0 0 178.8,178.8Z" class="w1"/><path d="M186.4,173.3 L168.2,137.6 A70,70 0 0 1 189.0,130.9 L195.3,170.4 A30,30 0 0 0 186.4,173.3Z" class="w2"/><circle cx="200" cy="200" r="30" class="w1"/><circle cx="200" cy="200" r="12" class="w3"/></svg>
   <div class="top">
-    <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" style="fill:var(--accs)"/><circle cx="24" cy="24" r="15" fill="none" style="stroke:var(--acc)" stroke-width="3"/><circle cx="24" cy="24" r="8" fill="none" style="stroke:var(--acc)" stroke-width="3"/><circle cx="24" cy="24" r="3" style="fill:var(--acci)"/></svg>
+    <span class="logo"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" style="fill:var(--accs)"/><circle cx="24" cy="24" r="15" fill="none" style="stroke:var(--acc)" stroke-width="3"/><circle cx="24" cy="24" r="8" fill="none" style="stroke:var(--acc)" stroke-width="3"/><circle cx="24" cy="24" r="3" style="fill:var(--acci)"/></svg><svg class="dart" viewBox="0 0 38 12" aria-hidden="true"><path class="dt" d="M0 6l7-1.3v2.6z"/><rect class="db" x="6" y="3.6" width="12" height="4.8" rx="2.2"/><rect class="ds" x="17" y="5.2" width="11" height="1.6"/><path class="dfl" d="M26 6l4-6h8l-4 6 4 6h-8z"/></svg></span>
     <div><h1>The Freccetto of SUI</h1><p>Classifica e statistiche del gruppo</p><span class="schip" id="hseason" hidden></span></div>
   </div>
   <nav aria-label="Sezioni">
@@ -326,6 +362,29 @@ const inSel=d=>{const v=viewSeason();return v==='all'||seasonOf(d)===v};
 const inCur=d=>seasonOf(d)===(curSeason()?.id||seasonOf(d));
 const M=()=>matches.filter(inSel),RC=()=>records.filter(inSel);
 const draft={},sel=new Set();let winner='';
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const animOn=()=>!RM.matches&&!document.body.classList.contains('noanim');
+function countUp(root){if(!animOn())return;
+  for(const el of root.querySelectorAll('[data-count]')){const to=+el.dataset.count;if(!(to>0))continue;const id=el._cu=(el._cu||0)+1,t0=performance.now(),dur=650+Math.min(450,to*6);
+    el.textContent='0';const step=t=>{if(el._cu!==id)return;const p=Math.min(1,(t-t0)/dur);el.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)}}
+const cup=n=>`<span data-count="${n}">${n}</span>`;
+function setHTML(el,h){if(el._h===h)return;el._h=h;el.innerHTML=h;const v=el.closest('.view');if(!v||!v.hidden)countUp(el)}
+function pill(nav,key){const a=nav.querySelector('a[aria-current=page]');let p=nav.querySelector(':scope>.pill');
+  if(!p){p=document.createElement('span');p.className='pill';p.setAttribute('aria-hidden','true');nav.prepend(p)}
+  if(!a||!a.offsetWidth){p.hidden=true;nav._pill=null;return}
+  const r={x:a.offsetLeft,y:a.offsetTop,w:a.offsetWidth,h:a.offsetHeight,key},pr=nav._pill,put=q=>{p.style.width=q.w+'px';p.style.height=q.h+'px';p.style.transform=`translate(${q.x}px,${q.y}px)`};
+  p.hidden=false;p.classList.remove('go');
+  if(pr&&pr.key===key&&!RM.matches){put(pr);p.offsetWidth;p.classList.add('go')}
+  put(r);nav._pill=r;nav.classList.add('has-pill')}
+function confetti(){if(RM.matches)return;const c=document.createElement('canvas'),W=innerWidth,H=innerHeight,dpr=Math.min(2,devicePixelRatio||1);
+  c.className='confetti';c.setAttribute('aria-hidden','true');c.width=W*dpr;c.height=H*dpr;document.body.append(c);const x=c.getContext('2d');x.scale(dpr,dpr);
+  const cols=['#5b84c4','#86a8dd','#f2c230','#e0574f','#3f8f76','#b7cbe8','#d79a62'],R=Math.random,n=W<600?80:140,sp=Math.max(9,H/48);
+  const ps=Array.from({length:n},(_,i)=>{const L=i%2===0,a=(L?-1:1)*(.25+R()*.55);return{x:L?0:W,y:H*.9,vx:-Math.sin(a)*sp*(.6+R()*.7),vy:-Math.cos(a)*sp*(.7+R()*.6),w:6+R()*6,h:4+R()*4,r:R()*6,vr:(R()-.5)*.35,t:R()*6,c:cols[i%cols.length]}});
+  const t0=performance.now(),D=2800;
+  const f=t=>{const e=t-t0;x.clearRect(0,0,W,H);x.globalAlpha=e>D-700?Math.max(0,(D-e)/700):1;
+    for(const q of ps){q.vx*=.985;q.vy=q.vy*.985+.32;q.x+=q.vx;q.y+=q.vy;q.r+=q.vr;q.t+=.12;x.save();x.translate(q.x,q.y);x.rotate(q.r);x.scale(1,Math.cos(q.t));x.fillStyle=q.c;x.fillRect(-q.w/2,-q.h/2,q.w,q.h);x.restore()}
+    e<D?requestAnimationFrame(f):c.remove()};requestAnimationFrame(f)}
+let curView='',curGroup='';const GORD=['stat','match','ins'];
 
 function note(t,err){const s=$('#status');s.textContent=t;s.className='status'+(err?' err':'');s.hidden=!t}
 function werr(e){const c=e&&e.code;return c==='permission-denied'?'Salvataggio rifiutato: controlla le regole di Firestore.':c==='resource-exhausted'?'Limite giornaliero gratuito raggiunto, riprova domani.':'Salvataggio non riuscito, riprova.'}
@@ -342,9 +401,15 @@ function route(){const h=location.hash.slice(1),v=views.includes(h)?h:'classific
   document.querySelectorAll('header nav a').forEach(a=>a.setAttribute('aria-current',a.dataset.g===g?'page':'false'));
   $('#subnav').innerHTML=GROUPS[g].map(([id,l])=>`<a href="#${id}"${id===v?' aria-current="page"':''}>${l}</a>`).join('')+(g==='ins'&&unlocked?'<button type="button" id="lockbtn">🔒 Blocca</button>':'');
   $('#seasonbar').hidden=g==='ins'||lock;$('#subnav').hidden=g==='match';
+  const nv=lock?'lock':v,ord=w=>{const k=Object.keys(GROUPS).find(k=>GROUPS[k].some(x=>x[0]===w));return k?GORD.indexOf(k)*10+GROUPS[k].findIndex(x=>x[0]===w):99};
+  if(nv!==curView){$('main').style.setProperty('--dx',curView?(ord(nv)>=ord(curView)?'18px':'-18px'):'0px');curView=nv;const sv=document.querySelector('.view:not([hidden])');if(sv)countUp(sv)}
+  curGroup=g;pill($('header nav'),'h');pill($('#subnav'),g);
   window.scrollTo&&scrollTo({top:0});
   if(v==='stats')drawTrend()}
 addEventListener('hashchange',route);
+function repill(){$('header nav')._pill=null;$('#subnav')._pill=null;pill($('header nav'),'h');pill($('#subnav'),curGroup)}
+let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(repill,120)});
+document.fonts&&document.fonts.ready.then(repill);
 
 function ordered(){return M().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.ts||0)-(b.ts||0))}
 function compute(){
@@ -364,12 +429,12 @@ const TROPHY=`<svg class="trophy-ic" viewBox="-6 -6 76 76" aria-hidden="true"><c
 function renderBoard(st){
   const k=$('#sortBy').value,list=rankBy([...st],k),pl=list.filter(s=>s.pg>0);
   const top=rankBy([...st],'w').filter(s=>s.pg>0).slice(0,3);
-  $('#podium').innerHTML=top.length?'<div class="podium">'+[1,0,2].map(i=>{const s=top[i];if(!s)return '<div></div>';
-    return `<div class="step s${i+1}">${TROPHY}<div class="place">${i+1}° posto</div><div class="nm">${esc(s.name)}</div><div class="sub num">${s.w} vinte su ${s.pg}</div></div>`}).join('')+'</div>':'';
-  if(!players.length){$('#board').innerHTML='<div class="empty">Nessun giocatore ancora. <a href="#giocatori">Aggiungi i giocatori</a>, poi registra la prima partita.</div>';return}
-  if(!pl.length){$('#board').innerHTML='<div class="empty">Nessuna partita registrata. <a href="#partita">Inserisci la prima partita</a>.</div>';return}
-  $('#board').innerHTML=`<div class="card" style="padding:6px 12px"><table class="stack"><thead><tr><th>#</th><th>Giocatore</th><th>Partite</th><th>Vinte</th><th>% vinte</th><th>Ultime 5</th></tr></thead><tbody>`+
-    list.map((s,i)=>`<tr><td class="num">${s.pg&&(k!=='pct'||s.ok)?i+1:'–'}</td><td class="name"><span class="who">${av(s.name)}${esc(s.name)}</span></td><td class="num">${s.pg}</td><td class="num">${s.w}</td><td class="num${s.pg&&!s.ok?' muted':''}"${s.pg&&!s.ok?' title="Non valida: meno del 30% delle partite"':''}>${s.pg?Math.round(s.pct*100)+'%'+(s.ok?'':'*')+' <span class="muted small">('+s.w+'/'+s.pg+')</span>'+(s.ok?`<span class="pbar"><i style="width:${Math.round(s.pct*100)}%"></i></span>`:''):'–'}</td><td class="form">${s.form.slice(-5).map(f=>`<span class="f${f}" title="${f==='V'?'Vinta':'Persa'}">${f}</span>`).join('')}</td></tr>`).join('')+'</tbody></table></div>'+(pl.some(s=>!s.ok)?`<p class="muted small">* % vittorie non valida per la classifica: servono almeno ${pl[0].minPg} partite giocate su ${pl[0].tot} della stagione (30%).</p>`:'')}
+  setHTML($('#podium'),top.length?'<div class="podium">'+[1,0,2].map(i=>{const s=top[i];if(!s)return '<div></div>';
+    return `<div class="step s${i+1}">${TROPHY}<div class="place">${i+1}° posto</div><div class="nm">${esc(s.name)}</div><div class="sub num">${cup(s.w)} vinte su ${s.pg}</div></div>`}).join('')+'</div>':'');
+  if(!players.length){setHTML($('#board'),'<div class="empty">Nessun giocatore ancora. <a href="#giocatori">Aggiungi i giocatori</a>, poi registra la prima partita.</div>');return}
+  if(!pl.length){setHTML($('#board'),'<div class="empty">Nessuna partita registrata. <a href="#partita">Inserisci la prima partita</a>.</div>');return}
+  setHTML($('#board'),`<div class="card" style="padding:6px 12px"><table class="stack"><thead><tr><th>#</th><th>Giocatore</th><th>Partite</th><th>Vinte</th><th>% vinte</th><th>Ultime 5</th></tr></thead><tbody>`+
+    list.map((s,i)=>`<tr><td class="num">${s.pg&&(k!=='pct'||s.ok)?i+1:'–'}</td><td class="name"><span class="who">${av(s.name)}${esc(s.name)}</span></td><td class="num">${cup(s.pg)}</td><td class="num">${cup(s.w)}</td><td class="num${s.pg&&!s.ok?' muted':''}"${s.pg&&!s.ok?' title="Non valida: meno del 30% delle partite"':''}>${s.pg?cup(Math.round(s.pct*100))+'%'+(s.ok?'':'*')+' <span class="muted small">('+s.w+'/'+s.pg+')</span>'+(s.ok?`<span class="pbar"><i style="width:${Math.round(s.pct*100)}%"></i></span>`:''):'–'}</td><td class="form">${s.form.slice(-5).map(f=>`<span class="f${f}" title="${f==='V'?'Vinta':'Persa'}">${f}</span>`).join('')}</td></tr>`).join('')+'</tbody></table></div>'+(pl.some(s=>!s.ok)?`<p class="muted small">* % vittorie non valida per la classifica: servono almeno ${pl[0].minPg} partite giocate su ${pl[0].tot} della stagione (30%).</p>`:''))}
 
 let chipKey='';
 function renderChips(force){
@@ -483,29 +548,29 @@ function renderRecords(){
   for(const t of ['max','bc']){
     const el=$('#rb-'+t),list=RC().filter(r=>r.type===t).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.ts-b.ts);
     let h=`<h3>${RT[t].t}</h3>`;
-    if(!list.length){el.innerHTML=h+`<div class="empty">${t==='bc'?'Ancora nessun BC. Aggiungilo da Inserisci › BC quando capita.':'Ancora nessun record. Aggiungilo da Inserisci › Record di punti quando capita.'}</div>`;continue}
+    if(!list.length){setHTML(el,h+`<div class="empty">${t==='bc'?'Ancora nessun BC. Aggiungilo da Inserisci › BC quando capita.':'Ancora nessun record. Aggiungilo da Inserisci › Record di punti quando capita.'}</div>`);continue}
     if(t==='bc'){
       const ym=today().slice(0,7),mese=MESI[+ym.slice(5)-1],c={};
       for(const r of list){const x=c[r.p]??={r,tot:0,mon:0};x.tot++;if(r.date.slice(0,7)===ym)x.mon++}
       const rank=Object.values(c).sort((a,b)=>b.tot-a.tot||b.mon-a.mon||nm(a.r).localeCompare(nm(b.r)));
       const lead=rank.filter(x=>x.tot===rank[0].tot).map(x=>nm(x.r)).join(', ');
-      h+=`<div class="rnow"><span class="trophy" aria-hidden="true">🎯</span><span class="v num">${rank[0].tot}</span><span><span class="w">${esc(lead)}</span><br><span class="d">in testa · ${list.length} BC in totale</span></span></div>`;
-      h+=`<h4>Classifica BC</h4><ul class="rlist"><li class="muted small"><span class="pos"></span><span class="n"></span><span style="min-width:70px;text-align:right">${mese}</span><span style="min-width:44px;text-align:right">totale</span></li>`+rank.map((x,i)=>`<li><span class="pos num">${i+1}°</span><span class="n who">${av(nm(x.r))}${esc(nm(x.r))}</span><span class="num" style="min-width:70px;text-align:right">${x.mon||'–'}</span><span class="p num">${x.tot}</span></li>`).join('')+'</ul>';
+      h+=`<div class="rnow"><span class="trophy" aria-hidden="true">🎯</span><span class="v num">${cup(rank[0].tot)}</span><span><span class="w">${esc(lead)}</span><br><span class="d">in testa · ${list.length} BC in totale</span></span></div>`;
+      h+=`<h4>Classifica BC</h4><ul class="rlist"><li class="muted small"><span class="pos"></span><span class="n"></span><span style="min-width:70px;text-align:right">${mese}</span><span style="min-width:44px;text-align:right">totale</span></li>`+rank.map((x,i)=>`<li><span class="pos num">${i+1}°</span><span class="n who">${av(nm(x.r))}${esc(nm(x.r))}</span><span class="num" style="min-width:70px;text-align:right">${x.mon||'–'}</span><span class="p num">${cup(x.tot)}</span></li>`).join('')+'</ul>';
       const rev=list.slice().reverse();
       h+='<h4>Ultimi BC</h4><ul class="rlist">'+rev.slice(0,8).map(r=>`<li><span class="n">${esc(nm(r))}</span><span class="muted small">${esc(fdate(r.date))}</span>${del(r)}</li>`).join('')+'</ul>';
       if(rev.length>8)h+=`<details><summary>Tutti i BC (${rev.length})</summary><ul class="rlist">`+rev.slice(8).map(r=>`<li><span class="n">${esc(nm(r))}</span><span class="muted small">${esc(fdate(r.date))}</span>${del(r)}</li>`).join('')+'</ul></details>';
-      el.innerHTML=h;continue}
+      setHTML(el,h);continue}
     const hist=[];let top=0;for(const r of list)if(r.value>top){top=r.value;hist.push(r)}
     const now=hist[hist.length-1];
-    h+=`<div class="rnow"><span class="trophy" aria-hidden="true">🏆</span><span class="v num">${now.value}</span><span><span class="w">${esc(nm(now))}</span><br><span class="d">${esc(fdate(now.date))}</span></span></div>`;
+    h+=`<div class="rnow"><span class="trophy" aria-hidden="true">🏆</span><span class="v num">${cup(now.value)}</span><span><span class="w">${esc(nm(now))}</span><br><span class="d">${esc(fdate(now.date))}</span></span></div>`;
     const best={};for(const r of list){const b=best[r.p];if(!b||r.value>b.value)best[r.p]=r}
     const rank=Object.values(best).sort((a,b)=>b.value-a.value||(a.date<b.date?-1:1));
-    h+='<h4>Classifica (miglior punteggio di ognuno)</h4><ul class="rlist">'+rank.map((r,i)=>`<li><span class="pos num">${i+1}°</span><span class="n who">${av(nm(r))}${esc(nm(r))}</span><span class="muted small">${esc(fdate(r.date))}</span><span class="p num">${r.value}</span></li>`).join('')+'</ul>';
+    h+='<h4>Classifica (miglior punteggio di ognuno)</h4><ul class="rlist">'+rank.map((r,i)=>`<li><span class="pos num">${i+1}°</span><span class="n who">${av(nm(r))}${esc(nm(r))}</span><span class="muted small">${esc(fdate(r.date))}</span><span class="p num">${cup(r.value)}</span></li>`).join('')+'</ul>';
     const per={};for(const r of list)(per[r.p]??=[]).push(r);
     h+='<h4>Tutti i punteggi di ognuno</h4><ul class="rlist">'+rank.map(b=>`<li style="align-items:flex-start"><span class="n" style="flex:0 0 7em">${esc(nm(b))}</span><span class="sc">${per[b.p].slice().sort((x,y)=>y.value-x.value||(x.date<y.date?1:-1)).map(r=>`<span class="num"><b>${r.value}</b> <span class="muted">${esc(fdate(r.date))}</span></span>`).join('')}</span></li>`).join('')+'</ul>';
     h+='<h4>Storico dei record</h4><ul class="rlist">'+hist.slice().reverse().map((r,i)=>`<li><span class="n">${esc(nm(r))}${i?'':' <span class="muted small">(attuale)</span>'}</span><span class="muted small">${esc(fdate(r.date))}</span><span class="p num">${r.value}</span></li>`).join('')+'</ul>';
     h+=`<details><summary>Tutti gli inserimenti (${list.length})</summary><ul class="rlist">`+list.slice().reverse().map(r=>`<li><span class="n">${esc(nm(r))}</span><span class="muted small">${esc(fdate(r.date))}</span><span class="p num">${r.value}</span>${del(r)}</li>`).join('')+'</ul></details>';
-    el.innerHTML=h}}
+    setHTML(el,h)}}
 function recForm(t,x){$('#'+x+'form').addEventListener('submit',async e=>{e.preventDefault();const msg=$('#'+x+'msg');msg.className='msg bad';
   const pid=$('#'+x+'player').value,p=players.find(q=>q.id===pid),v=t==='bc'?1:Math.round(+$('#rval').value||0),date=$('#'+x+'date').value;
   if(!p){msg.textContent='Prima aggiungi i giocatori.';return}
@@ -514,7 +579,8 @@ function recForm(t,x){$('#'+x+'form').addEventListener('submit',async e=>{e.prev
   if(!db){msg.textContent='Salvataggio non disponibile in questa vista.';return}
   const cr=records.filter(inCur),mine=cr.filter(r=>r.type==='bc'&&r.p===pid).length,prev=Math.max(0,...cr.filter(r=>r.type===t).map(r=>r.value));
   try{await db.collection('records').add({type:t,p:pid,name:p.name,value:v,date,season:curSeason()?.id||'',ts:Date.now()});if(t!=='bc')$('#rval').value='';
-    msg.className='msg ok';msg.textContent=t==='bc'?`BC aggiunto a ${p.name}: ora sono ${mine+1}.`:v>prev?`Nuovo record! ${p.name} con ${v}.`:`Salvato: ${p.name} ${v} (record attuale ${prev}).`}
+    msg.className='msg ok';msg.textContent=t==='bc'?`BC aggiunto a ${p.name}: ora sono ${mine+1}.`:(v===180?'180! ':'')+(v>prev?`Nuovo record! ${p.name} con ${v}.`:`Salvato: ${p.name} ${v} (record attuale ${prev}).`);
+    if(t!=='bc'&&(v>prev||v===180))confetti()}
   catch(err){msg.textContent=werr(err)}})}
 recForm('max','r');recForm('bc','b');
 for(const id of ['#rb-max','#rb-bc'])$(id).addEventListener('click',e=>{const b=e.target.closest('[data-rdel]');if(!b)return;armed(b,async()=>{b.disabled=true;try{await db.collection('records').doc(b.dataset.rdel).delete()}catch(err){note(werr(err),1);b.disabled=false}})});
@@ -600,13 +666,15 @@ function renderAll(){renderSeasons();const st=compute();renderBoard(st);renderCh
 
 $('#rdate').value=$('#bdate').value=$('#mdate').value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 route();renderAll();
+let isReady=false;function ready(){if(isReady)return;isReady=true;document.body.classList.remove('noanim');const sv=document.querySelector('.view:not([hidden])');if(sv)countUp(sv)}
+setTimeout(ready,6000);
 
 (async()=>{
   const timer=setTimeout(()=>note('Non riesco ancora a raggiungere i dati salvati: controlla la connessione.',1),10000);
   try{if(!window.firebase||!FIREBASE_CONFIG.projectId||FIREBASE_CONFIG.projectId.startsWith('INCOLLA'))throw 0;firebase.initializeApp(FIREBASE_CONFIG);db=firebase.firestore()}catch(e){db=null}
-  if(!db){clearTimeout(timer);note('Firebase non è configurato: incolla la configurazione del tuo progetto in cima allo script.',1);return}
-  const fail=e=>{clearTimeout(timer);note('Impossibile caricare i dati ('+(e&&e.code||'errore')+').',1)};
-  const done=s=>{if(gotP&&gotM&&gotR&&gotS&&!s.metadata.fromCache){clearTimeout(timer);note('')}renderAll()};
+  if(!db){clearTimeout(timer);ready();note('Firebase non è configurato: incolla la configurazione del tuo progetto in cima allo script.',1);return}
+  const fail=e=>{clearTimeout(timer);ready();note('Impossibile caricare i dati ('+(e&&e.code||'errore')+').',1)};
+  const done=s=>{if(gotP&&gotM&&gotR&&gotS&&!s.metadata.fromCache){clearTimeout(timer);note('')}renderAll();if(gotP&&gotM&&gotR&&gotS)ready()};
   db.collection('players').onSnapshot(s=>{players=s.docs.map(d=>({id:d.id,name:String(d.data().name||'?'),created:+d.data().created||0})).sort((a,b)=>a.name.localeCompare(b.name,'it'));gotP=true;done(s)},fail);
   db.collection('matches').onSnapshot(s=>{matches=s.docs.map(d=>{const x=d.data();return{id:d.id,date:String(x.date||''),game:String(x.game||''),winner:x.winner,ts:+x.ts||0,rounds:+x.rounds||0,start:+x.start||+x.game||0,season:String(x.season||''),results:Array.isArray(x.results)?x.results:[]}});gotM=true;done(s)},fail);
   db.collection('seasons').onSnapshot(s=>{seasons=s.docs.map(d=>{const x=d.data();return{id:d.id,name:String(x.name||'?'),start:String(x.start||''),end:String(x.end||''),status:x.status==='archived'?'archived':'open',ts:+x.ts||0}}).sort((a,b)=>a.ts-b.ts);gotS=true;done(s)},fail);
