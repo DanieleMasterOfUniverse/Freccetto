@@ -5,17 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Freccetto of SUI</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Tilt+Neon&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm, minimal, comfortable — a quiet place to log the evening's darts
    IDEA: a clean scorecard on soft blue paper
    PICTURE: the leaderboard and records themselves, airy and legible
    COLOUR and TYPE: soft dusty blue base, one deeper blue accent; Nunito, rounded and friendly
-   LAYOUT: light header with two tabs, pill sub-tabs, one view at a time, max 1000px */
+   THEME v0.1.0: dark navy header with arcade-neon title (Tilt Neon), rest light azure
+   LAYOUT: header with tabs, pill sub-tabs, one view at a time, max 1000px */
 :root{color-scheme:light dark;
---bg:light-dark(#eef3f9,#141b26);--card:light-dark(#ffffff,#1b2432);--ink:light-dark(#23324a,#e3eaf4);--muted:light-dark(#6f7f96,#93a2b8);
---line:light-dark(#dfe6f0,#29354a);--acc:light-dark(#5b84c4,#86a8dd);--accs:light-dark(#e3ecf8,#223149);--acci:light-dark(#2f5592,#b8cdee);
---ok:light-dark(#3f8f76,#7cc3a9);--bad:light-dark(#b95f59,#e08f88);--field:light-dark(#f6f9fd,#172030)}
+--bg:light-dark(#f3f8fd,#0b1424);--card:light-dark(#ffffff,#121e33);--ink:light-dark(#0f2540,#e3eef9);--muted:light-dark(#5d7391,#8ea6c4);
+--line:light-dark(#dce8f4,#22324d);--acc:light-dark(#1679cc,#4cb0f5);--accs:light-dark(#e2f1fd,#16304f);--acci:light-dark(#0b5cad,#9dd3fb);
+--ok:light-dark(#2f8a6f,#7cc3a9);--bad:light-dark(#b95f59,#e08f88);--field:light-dark(#f7fbff,#0f1a2d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -107,7 +108,7 @@ details summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--muted)
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 .msg{font-size:15px;margin-top:10px;min-height:22px}.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
 /* ---- elaborate layer ---- */
-:root{--h1:light-dark(#dfeaf8,#1a273b);--h2:light-dark(#c9dbf2,#21324d);--glow:light-dark(rgba(91,132,196,.18),rgba(0,0,0,.35))}
+:root{--h1:light-dark(#e6f3fe,#13233d);--h2:light-dark(#cfe7fb,#1a3253);--glow:light-dark(rgba(22,121,204,.16),rgba(0,0,0,.35))}
 header{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--h1),var(--h2));padding:34px max(5vw,16px) 0;border-radius:0 0 28px 28px}
 header .deco{position:absolute;right:-70px;top:-90px;width:380px;height:380px;opacity:.5;pointer-events:none}
 .deco .w1{fill:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.06))}.deco .w2{fill:light-dark(rgba(91,132,196,.16),rgba(134,168,221,.12))}.deco .w3{fill:var(--acc);opacity:.5}
@@ -134,7 +135,7 @@ main{padding-top:28px}
 .podium{gap:14px}
 .step{position:relative;align-items:center;gap:4px;padding:18px 12px 16px;border-radius:22px 22px 10px 10px;box-shadow:0 12px 28px -14px var(--glow)}
 .step .av{width:52px;height:52px;font-size:18px;box-shadow:0 0 0 4px rgba(255,255,255,.5)}
-.s1{background:linear-gradient(160deg,light-dark(#7ea3dc,#4a6fae),var(--acc))}.s2{background:linear-gradient(160deg,light-dark(#d2e0f3,#3b5279),light-dark(#b7cbe8,#34496a))}.s3{background:linear-gradient(160deg,light-dark(#eef4fc,#2a3a55),var(--accs))}
+.s1{background:linear-gradient(160deg,light-dark(#45a6f0,#2f7fc2),var(--acc))}.s2{background:linear-gradient(160deg,light-dark(#d6ecfd,#2b4f7a),light-dark(#b2d8f7,#24446b))}.s3{background:linear-gradient(160deg,light-dark(#eef4fc,#2a3a55),var(--accs))}
 .step .trophy-ic{width:66px;height:66px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.18))}
 .s1 .tc{fill:#f2c230}.s1 .tc2{fill:#d9a514}.s2 .tc{fill:#b9c3d1}.s2 .tc2{fill:#8f9bad}.tbg{fill:light-dark(rgba(255,255,255,.7),rgba(255,255,255,.12))}.s3 .tc{fill:#d79a62}.s3 .tc2{fill:#b97a43}.sh{fill:rgba(255,255,255,.45)}
 .s1 .trophy-ic{width:80px;height:80px}
@@ -196,6 +197,29 @@ nav.sub .pill{border-radius:999px;background:var(--accs);box-shadow:none}
 @keyframes pop{from{transform:scale(0) rotate(-25deg);opacity:0}}
 @keyframes shine{0%,100%{filter:drop-shadow(0 6px 10px rgba(0,0,0,.18))}50%{filter:drop-shadow(0 0 14px rgba(242,194,48,.9))}}
 @keyframes grow{from{width:0}}
+
+/* ---- tema v0.1.0: insegna neon da sala giochi + resto chiaro azzurro ---- */
+header{background:radial-gradient(120% 140% at 15% 0%,#132b57 0%,#0a1836 55%,#070f24 100%);
+  --muted:#9fbbe0;--glow:rgba(0,0,0,.35);color:#e8f3ff}
+.deco .w1{fill:rgba(120,200,255,.05)}.deco .w2{fill:rgba(60,160,255,.09)}.deco .w3{fill:#38bdf8;opacity:.35}
+header .top p{color:#9fbbe0}
+.logo{--accs:#0e2348;--acc:#38bdf8;--acci:#bdeaff;filter:drop-shadow(0 0 6px rgba(56,189,248,.65))}
+.top .logo>svg:first-child{filter:none}
+.dart .ds{fill:#d6e4f5}.dart .dt{fill:#c3ccd9}
+h1.neon{font-family:'Tilt Neon',Nunito,system-ui,sans-serif;font-weight:400;letter-spacing:.02em;color:#effcff;
+  text-shadow:0 0 2px #fff,0 0 7px #9be8ff,0 0 14px #3ec8ff,0 0 28px #1a9dff,0 0 48px #1a7dff,0 0 80px #1a5cff}
+h1.neon .fl{color:#f4fbff;text-shadow:0 0 2px #fff,0 0 8px #a6e9ff,0 0 20px #3ec8ff,0 0 40px #22a0ff,0 0 70px #1a7dff}
+header nav{background:rgba(255,255,255,.07)}
+header nav a{color:#a9c4e8}header nav a:hover{color:#fff}
+header nav a[aria-current=page]{color:var(--acci)}
+@media(prefers-reduced-motion:no-preference){
+  h1.neon{animation:neonOn 1.4s steps(1,end) .15s both}
+  h1.neon .fl{animation:buzz 7s linear 2.5s infinite}
+}
+@keyframes neonOn{0%{opacity:.15;text-shadow:none}10%{opacity:1}14%{opacity:.25;text-shadow:none}22%{opacity:1}26%{opacity:.4}30%,100%{opacity:1}}
+@keyframes buzz{0%,90%,93%,96%,100%{opacity:1}91.5%,94.5%{opacity:.35;text-shadow:0 0 4px #7fe0ff}}
+footer.ver{max-width:1000px;margin:0 auto;padding:0 max(5vw,16px) 28px;text-align:center;color:var(--muted);font-size:13px;letter-spacing:.04em}
+footer.ver b{font-weight:800;color:var(--acci)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -204,7 +228,7 @@ nav.sub .pill{border-radius:999px;background:var(--accs);box-shadow:none}
   <svg class="deco" viewBox="0 0 400 400" aria-hidden="true"><path d="M176.5,51.8 L170.3,12.3 A190,190 0 0 1 229.7,12.3 L223.5,51.8 A150,150 0 0 0 176.5,51.8Z" class="w2"/><path d="M223.5,51.8 L229.7,12.3 A190,190 0 0 1 286.3,30.7 L268.1,66.3 A150,150 0 0 0 223.5,51.8Z" class="w1"/><path d="M268.1,66.3 L286.3,30.7 A190,190 0 0 1 334.4,65.6 L306.1,93.9 A150,150 0 0 0 268.1,66.3Z" class="w2"/><path d="M306.1,93.9 L334.4,65.6 A190,190 0 0 1 369.3,113.7 L333.7,131.9 A150,150 0 0 0 306.1,93.9Z" class="w1"/><path d="M333.7,131.9 L369.3,113.7 A190,190 0 0 1 387.7,170.3 L348.2,176.5 A150,150 0 0 0 333.7,131.9Z" class="w2"/><path d="M348.2,176.5 L387.7,170.3 A190,190 0 0 1 387.7,229.7 L348.2,223.5 A150,150 0 0 0 348.2,176.5Z" class="w1"/><path d="M348.2,223.5 L387.7,229.7 A190,190 0 0 1 369.3,286.3 L333.7,268.1 A150,150 0 0 0 348.2,223.5Z" class="w2"/><path d="M333.7,268.1 L369.3,286.3 A190,190 0 0 1 334.4,334.4 L306.1,306.1 A150,150 0 0 0 333.7,268.1Z" class="w1"/><path d="M306.1,306.1 L334.4,334.4 A190,190 0 0 1 286.3,369.3 L268.1,333.7 A150,150 0 0 0 306.1,306.1Z" class="w2"/><path d="M268.1,333.7 L286.3,369.3 A190,190 0 0 1 229.7,387.7 L223.5,348.2 A150,150 0 0 0 268.1,333.7Z" class="w1"/><path d="M223.5,348.2 L229.7,387.7 A190,190 0 0 1 170.3,387.7 L176.5,348.2 A150,150 0 0 0 223.5,348.2Z" class="w2"/><path d="M176.5,348.2 L170.3,387.7 A190,190 0 0 1 113.7,369.3 L131.9,333.7 A150,150 0 0 0 176.5,348.2Z" class="w1"/><path d="M131.9,333.7 L113.7,369.3 A190,190 0 0 1 65.6,334.4 L93.9,306.1 A150,150 0 0 0 131.9,333.7Z" class="w2"/><path d="M93.9,306.1 L65.6,334.4 A190,190 0 0 1 30.7,286.3 L66.3,268.1 A150,150 0 0 0 93.9,306.1Z" class="w1"/><path d="M66.3,268.1 L30.7,286.3 A190,190 0 0 1 12.3,229.7 L51.8,223.5 A150,150 0 0 0 66.3,268.1Z" class="w2"/><path d="M51.8,223.5 L12.3,229.7 A190,190 0 0 1 12.3,170.3 L51.8,176.5 A150,150 0 0 0 51.8,223.5Z" class="w1"/><path d="M51.8,176.5 L12.3,170.3 A190,190 0 0 1 30.7,113.7 L66.3,131.9 A150,150 0 0 0 51.8,176.5Z" class="w2"/><path d="M66.3,131.9 L30.7,113.7 A190,190 0 0 1 65.6,65.6 L93.9,93.9 A150,150 0 0 0 66.3,131.9Z" class="w1"/><path d="M93.9,93.9 L65.6,65.6 A190,190 0 0 1 113.7,30.7 L131.9,66.3 A150,150 0 0 0 93.9,93.9Z" class="w2"/><path d="M131.9,66.3 L113.7,30.7 A190,190 0 0 1 170.3,12.3 L176.5,51.8 A150,150 0 0 0 131.9,66.3Z" class="w1"/><path d="M182.8,91.4 L176.5,51.8 A150,150 0 0 1 223.5,51.8 L217.2,91.4 A110,110 0 0 0 182.8,91.4Z" class="w1"/><path d="M217.2,91.4 L223.5,51.8 A150,150 0 0 1 268.1,66.3 L249.9,102.0 A110,110 0 0 0 217.2,91.4Z" class="w2"/><path d="M249.9,102.0 L268.1,66.3 A150,150 0 0 1 306.1,93.9 L277.8,122.2 A110,110 0 0 0 249.9,102.0Z" class="w1"/><path d="M277.8,122.2 L306.1,93.9 A150,150 0 0 1 333.7,131.9 L298.0,150.1 A110,110 0 0 0 277.8,122.2Z" class="w2"/><path d="M298.0,150.1 L333.7,131.9 A150,150 0 0 1 348.2,176.5 L308.6,182.8 A110,110 0 0 0 298.0,150.1Z" class="w1"/><path d="M308.6,182.8 L348.2,176.5 A150,150 0 0 1 348.2,223.5 L308.6,217.2 A110,110 0 0 0 308.6,182.8Z" class="w2"/><path d="M308.6,217.2 L348.2,223.5 A150,150 0 0 1 333.7,268.1 L298.0,249.9 A110,110 0 0 0 308.6,217.2Z" class="w1"/><path d="M298.0,249.9 L333.7,268.1 A150,150 0 0 1 306.1,306.1 L277.8,277.8 A110,110 0 0 0 298.0,249.9Z" class="w2"/><path d="M277.8,277.8 L306.1,306.1 A150,150 0 0 1 268.1,333.7 L249.9,298.0 A110,110 0 0 0 277.8,277.8Z" class="w1"/><path d="M249.9,298.0 L268.1,333.7 A150,150 0 0 1 223.5,348.2 L217.2,308.6 A110,110 0 0 0 249.9,298.0Z" class="w2"/><path d="M217.2,308.6 L223.5,348.2 A150,150 0 0 1 176.5,348.2 L182.8,308.6 A110,110 0 0 0 217.2,308.6Z" class="w1"/><path d="M182.8,308.6 L176.5,348.2 A150,150 0 0 1 131.9,333.7 L150.1,298.0 A110,110 0 0 0 182.8,308.6Z" class="w2"/><path d="M150.1,298.0 L131.9,333.7 A150,150 0 0 1 93.9,306.1 L122.2,277.8 A110,110 0 0 0 150.1,298.0Z" class="w1"/><path d="M122.2,277.8 L93.9,306.1 A150,150 0 0 1 66.3,268.1 L102.0,249.9 A110,110 0 0 0 122.2,277.8Z" class="w2"/><path d="M102.0,249.9 L66.3,268.1 A150,150 0 0 1 51.8,223.5 L91.4,217.2 A110,110 0 0 0 102.0,249.9Z" class="w1"/><path d="M91.4,217.2 L51.8,223.5 A150,150 0 0 1 51.8,176.5 L91.4,182.8 A110,110 0 0 0 91.4,217.2Z" class="w2"/><path d="M91.4,182.8 L51.8,176.5 A150,150 0 0 1 66.3,131.9 L102.0,150.1 A110,110 0 0 0 91.4,182.8Z" class="w1"/><path d="M102.0,150.1 L66.3,131.9 A150,150 0 0 1 93.9,93.9 L122.2,122.2 A110,110 0 0 0 102.0,150.1Z" class="w2"/><path d="M122.2,122.2 L93.9,93.9 A150,150 0 0 1 131.9,66.3 L150.1,102.0 A110,110 0 0 0 122.2,122.2Z" class="w1"/><path d="M150.1,102.0 L131.9,66.3 A150,150 0 0 1 176.5,51.8 L182.8,91.4 A110,110 0 0 0 150.1,102.0Z" class="w2"/><path d="M189.0,130.9 L182.8,91.4 A110,110 0 0 1 217.2,91.4 L211.0,130.9 A70,70 0 0 0 189.0,130.9Z" class="w2"/><path d="M211.0,130.9 L217.2,91.4 A110,110 0 0 1 249.9,102.0 L231.8,137.6 A70,70 0 0 0 211.0,130.9Z" class="w1"/><path d="M231.8,137.6 L249.9,102.0 A110,110 0 0 1 277.8,122.2 L249.5,150.5 A70,70 0 0 0 231.8,137.6Z" class="w2"/><path d="M249.5,150.5 L277.8,122.2 A110,110 0 0 1 298.0,150.1 L262.4,168.2 A70,70 0 0 0 249.5,150.5Z" class="w1"/><path d="M262.4,168.2 L298.0,150.1 A110,110 0 0 1 308.6,182.8 L269.1,189.0 A70,70 0 0 0 262.4,168.2Z" class="w2"/><path d="M269.1,189.0 L308.6,182.8 A110,110 0 0 1 308.6,217.2 L269.1,211.0 A70,70 0 0 0 269.1,189.0Z" class="w1"/><path d="M269.1,211.0 L308.6,217.2 A110,110 0 0 1 298.0,249.9 L262.4,231.8 A70,70 0 0 0 269.1,211.0Z" class="w2"/><path d="M262.4,231.8 L298.0,249.9 A110,110 0 0 1 277.8,277.8 L249.5,249.5 A70,70 0 0 0 262.4,231.8Z" class="w1"/><path d="M249.5,249.5 L277.8,277.8 A110,110 0 0 1 249.9,298.0 L231.8,262.4 A70,70 0 0 0 249.5,249.5Z" class="w2"/><path d="M231.8,262.4 L249.9,298.0 A110,110 0 0 1 217.2,308.6 L211.0,269.1 A70,70 0 0 0 231.8,262.4Z" class="w1"/><path d="M211.0,269.1 L217.2,308.6 A110,110 0 0 1 182.8,308.6 L189.0,269.1 A70,70 0 0 0 211.0,269.1Z" class="w2"/><path d="M189.0,269.1 L182.8,308.6 A110,110 0 0 1 150.1,298.0 L168.2,262.4 A70,70 0 0 0 189.0,269.1Z" class="w1"/><path d="M168.2,262.4 L150.1,298.0 A110,110 0 0 1 122.2,277.8 L150.5,249.5 A70,70 0 0 0 168.2,262.4Z" class="w2"/><path d="M150.5,249.5 L122.2,277.8 A110,110 0 0 1 102.0,249.9 L137.6,231.8 A70,70 0 0 0 150.5,249.5Z" class="w1"/><path d="M137.6,231.8 L102.0,249.9 A110,110 0 0 1 91.4,217.2 L130.9,211.0 A70,70 0 0 0 137.6,231.8Z" class="w2"/><path d="M130.9,211.0 L91.4,217.2 A110,110 0 0 1 91.4,182.8 L130.9,189.0 A70,70 0 0 0 130.9,211.0Z" class="w1"/><path d="M130.9,189.0 L91.4,182.8 A110,110 0 0 1 102.0,150.1 L137.6,168.2 A70,70 0 0 0 130.9,189.0Z" class="w2"/><path d="M137.6,168.2 L102.0,150.1 A110,110 0 0 1 122.2,122.2 L150.5,150.5 A70,70 0 0 0 137.6,168.2Z" class="w1"/><path d="M150.5,150.5 L122.2,122.2 A110,110 0 0 1 150.1,102.0 L168.2,137.6 A70,70 0 0 0 150.5,150.5Z" class="w2"/><path d="M168.2,137.6 L150.1,102.0 A110,110 0 0 1 182.8,91.4 L189.0,130.9 A70,70 0 0 0 168.2,137.6Z" class="w1"/><path d="M195.3,170.4 L189.0,130.9 A70,70 0 0 1 211.0,130.9 L204.7,170.4 A30,30 0 0 0 195.3,170.4Z" class="w1"/><path d="M204.7,170.4 L211.0,130.9 A70,70 0 0 1 231.8,137.6 L213.6,173.3 A30,30 0 0 0 204.7,170.4Z" class="w2"/><path d="M213.6,173.3 L231.8,137.6 A70,70 0 0 1 249.5,150.5 L221.2,178.8 A30,30 0 0 0 213.6,173.3Z" class="w1"/><path d="M221.2,178.8 L249.5,150.5 A70,70 0 0 1 262.4,168.2 L226.7,186.4 A30,30 0 0 0 221.2,178.8Z" class="w2"/><path d="M226.7,186.4 L262.4,168.2 A70,70 0 0 1 269.1,189.0 L229.6,195.3 A30,30 0 0 0 226.7,186.4Z" class="w1"/><path d="M229.6,195.3 L269.1,189.0 A70,70 0 0 1 269.1,211.0 L229.6,204.7 A30,30 0 0 0 229.6,195.3Z" class="w2"/><path d="M229.6,204.7 L269.1,211.0 A70,70 0 0 1 262.4,231.8 L226.7,213.6 A30,30 0 0 0 229.6,204.7Z" class="w1"/><path d="M226.7,213.6 L262.4,231.8 A70,70 0 0 1 249.5,249.5 L221.2,221.2 A30,30 0 0 0 226.7,213.6Z" class="w2"/><path d="M221.2,221.2 L249.5,249.5 A70,70 0 0 1 231.8,262.4 L213.6,226.7 A30,30 0 0 0 221.2,221.2Z" class="w1"/><path d="M213.6,226.7 L231.8,262.4 A70,70 0 0 1 211.0,269.1 L204.7,229.6 A30,30 0 0 0 213.6,226.7Z" class="w2"/><path d="M204.7,229.6 L211.0,269.1 A70,70 0 0 1 189.0,269.1 L195.3,229.6 A30,30 0 0 0 204.7,229.6Z" class="w1"/><path d="M195.3,229.6 L189.0,269.1 A70,70 0 0 1 168.2,262.4 L186.4,226.7 A30,30 0 0 0 195.3,229.6Z" class="w2"/><path d="M186.4,226.7 L168.2,262.4 A70,70 0 0 1 150.5,249.5 L178.8,221.2 A30,30 0 0 0 186.4,226.7Z" class="w1"/><path d="M178.8,221.2 L150.5,249.5 A70,70 0 0 1 137.6,231.8 L173.3,213.6 A30,30 0 0 0 178.8,221.2Z" class="w2"/><path d="M173.3,213.6 L137.6,231.8 A70,70 0 0 1 130.9,211.0 L170.4,204.7 A30,30 0 0 0 173.3,213.6Z" class="w1"/><path d="M170.4,204.7 L130.9,211.0 A70,70 0 0 1 130.9,189.0 L170.4,195.3 A30,30 0 0 0 170.4,204.7Z" class="w2"/><path d="M170.4,195.3 L130.9,189.0 A70,70 0 0 1 137.6,168.2 L173.3,186.4 A30,30 0 0 0 170.4,195.3Z" class="w1"/><path d="M173.3,186.4 L137.6,168.2 A70,70 0 0 1 150.5,150.5 L178.8,178.8 A30,30 0 0 0 173.3,186.4Z" class="w2"/><path d="M178.8,178.8 L150.5,150.5 A70,70 0 0 1 168.2,137.6 L186.4,173.3 A30,30 0 0 0 178.8,178.8Z" class="w1"/><path d="M186.4,173.3 L168.2,137.6 A70,70 0 0 1 189.0,130.9 L195.3,170.4 A30,30 0 0 0 186.4,173.3Z" class="w2"/><circle cx="200" cy="200" r="30" class="w1"/><circle cx="200" cy="200" r="12" class="w3"/></svg>
   <div class="top">
     <span class="logo"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" style="fill:var(--accs)"/><circle cx="24" cy="24" r="15" fill="none" style="stroke:var(--acc)" stroke-width="3"/><circle cx="24" cy="24" r="8" fill="none" style="stroke:var(--acc)" stroke-width="3"/><circle cx="24" cy="24" r="3" style="fill:var(--acci)"/></svg><svg class="dart" viewBox="0 0 38 12" aria-hidden="true"><path class="dt" d="M0 6l7-1.3v2.6z"/><rect class="db" x="6" y="3.6" width="12" height="4.8" rx="2.2"/><rect class="ds" x="17" y="5.2" width="11" height="1.6"/><path class="dfl" d="M26 6l4-6h8l-4 6 4 6h-8z"/></svg></span>
-    <div><h1>The Freccetto of SUI</h1><p>Classifica e statistiche del gruppo</p><span class="schip" id="hseason" hidden></span></div>
+    <div><h1 class="neon">The Freccetto of <span class="fl">SUI</span></h1><p>Classifica e statistiche del gruppo</p><span class="schip" id="hseason" hidden></span></div>
   </div>
   <nav aria-label="Sezioni">
     <a href="#classifica" data-g="stat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>Statistiche</a><a href="#storico" data-g="match"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6"/></svg>Partite</a><a href="#partita" data-g="ins"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Inserisci</a>
@@ -334,6 +358,13 @@ nav.sub .pill{border-radius:999px;background:var(--accs);box-shadow:none}
     <ul class="plist" id="plist"></ul>
   </section>
 </main>
+<footer class="ver">The Freccetto of SUI · <b id="appver"></b></footer>
+<script>
+// ====== VERSIONE DEL SITO: aumentala ad ogni aggiornamento ======
+const APP_VERSION = '0.1.0';
+// ================================================================
+document.getElementById('appver').textContent = 'v' + APP_VERSION;
+</script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
