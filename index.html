@@ -132,11 +132,13 @@ main{padding-top:28px}
 .rlist .who .av{width:30px;height:30px;font-size:11px}
 .pbar{display:block;height:5px;margin-top:5px;background:var(--accs);border-radius:9px;overflow:hidden;min-width:70px}.pbar i{display:block;height:100%;background:var(--acc);border-radius:9px}
 .podium{gap:14px}
-.step{position:relative;align-items:center;gap:4px;padding:28px 12px 16px;border-radius:22px 22px 10px 10px;box-shadow:0 12px 28px -14px var(--glow)}
+.step{position:relative;align-items:center;gap:4px;padding:18px 12px 16px;border-radius:22px 22px 10px 10px;box-shadow:0 12px 28px -14px var(--glow)}
 .step .av{width:52px;height:52px;font-size:18px;box-shadow:0 0 0 4px rgba(255,255,255,.5)}
-.step .medal{position:absolute;top:-14px;left:50%;transform:translateX(-50%);width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:800 15px Nunito,system-ui,sans-serif;background:var(--card);color:var(--acci);box-shadow:0 4px 10px var(--glow)}
 .s1{background:linear-gradient(160deg,light-dark(#7ea3dc,#4a6fae),var(--acc))}.s2{background:linear-gradient(160deg,light-dark(#d2e0f3,#3b5279),light-dark(#b7cbe8,#34496a))}.s3{background:linear-gradient(160deg,light-dark(#eef4fc,#2a3a55),var(--accs))}
-.s1 .medal{background:#f5c451;color:#5a4108}.s2 .medal{background:#dfe5ee;color:#46536a}.s3 .medal{background:#e7b98d;color:#5b3613}
+.step .trophy-ic{width:66px;height:66px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.18))}
+.s1 .tc{fill:#f2c230}.s1 .tc2{fill:#d9a514}.s2 .tc{fill:#b9c3d1}.s2 .tc2{fill:#8f9bad}.tbg{fill:light-dark(rgba(255,255,255,.7),rgba(255,255,255,.12))}.s3 .tc{fill:#d79a62}.s3 .tc2{fill:#b97a43}.sh{fill:rgba(255,255,255,.45)}
+.s1 .trophy-ic{width:80px;height:80px}
+.step .place{font-size:13px;font-weight:800;opacity:.8;letter-spacing:.02em}
 #history{display:grid;gap:12px}
 .mcard{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:16px;align-items:start;background:var(--card);border-radius:18px;padding:16px;box-shadow:0 1px 2px var(--glow),0 8px 24px -14px var(--glow)}
 .dtile{display:grid;justify-items:center;background:linear-gradient(160deg,var(--accs),var(--h2));border-radius:14px;padding:8px 4px;line-height:1.1}
@@ -343,12 +345,13 @@ const MINPCT=0.3;
 function ravg(x,r){return +x.rounds>0&&r.pts!=null?(+r.pts)/(+x.rounds):0}
 function rankBy(list,k){const v=s=>k==='pct'?(s.ok?s.pct:-1):s[k];return list.sort((a,b)=>(b.pg>0)-(a.pg>0)||v(b)-v(a)||b.w-a.w||b.pct-a.pct||b.avg-a.avg||a.name.localeCompare(b.name))}
 
-function av(n){n=String(n||'?');let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%997;const ini=n.trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();return `<span class="av" style="--h:${200+h%40};--l:${48+h%3*8}%">${esc(ini)}</span>`}
+function av(){return ''}
+const TROPHY=`<svg class="trophy-ic" viewBox="-6 -6 76 76" aria-hidden="true"><circle class="tbg" cx="32" cy="32" r="37"/><path class="tc" d="M20 8h24v14c0 8-5 14-12 14S20 30 20 22z"/><path class="tc2" d="M20 12H10v4c0 7 5 11 11 12l-1-5c-3-1-5-3-5-7zM44 12h10v4c0 7-5 11-11 12l1-5c3-1 5-3 5-7z"/><path class="tc" d="M29 35h6v9h-6z"/><path class="tc" d="M21 46h22l2 8H19z"/><path class="sh" d="M25 12h4v16c-3-2-4-6-4-9z"/></svg>`;
 function renderBoard(st){
   const k=$('#sortBy').value,list=rankBy([...st],k),pl=list.filter(s=>s.pg>0);
   const top=rankBy([...st],'w').filter(s=>s.pg>0).slice(0,3);
   $('#podium').innerHTML=top.length?'<div class="podium">'+[1,0,2].map(i=>{const s=top[i];if(!s)return '<div></div>';
-    return `<div class="step s${i+1}"><div class="medal">${i+1}</div>${av(s.name)}<div class="nm">${esc(s.name)}</div><div class="sub num">${s.w} vinte su ${s.pg}</div></div>`}).join('')+'</div>':'';
+    return `<div class="step s${i+1}">${TROPHY}<div class="place">${i+1}° posto</div><div class="nm">${esc(s.name)}</div><div class="sub num">${s.w} vinte su ${s.pg}</div></div>`}).join('')+'</div>':'';
   if(!players.length){$('#board').innerHTML='<div class="empty">Nessun giocatore ancora. <a href="#giocatori">Aggiungi i giocatori</a>, poi registra la prima partita.</div>';return}
   if(!pl.length){$('#board').innerHTML='<div class="empty">Nessuna partita registrata. <a href="#partita">Inserisci la prima partita</a>.</div>';return}
   $('#board').innerHTML=`<div class="card" style="padding:6px 12px"><table class="stack"><thead><tr><th>#</th><th>Giocatore</th><th>Partite</th><th>Vinte</th><th>% vinte</th><th>Ultime 5</th></tr></thead><tbody>`+
