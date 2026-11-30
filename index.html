@@ -32,6 +32,8 @@ nav a[aria-current=page]{color:var(--ink);border-bottom-color:var(--acc)}
 nav.sub{max-width:none;margin:0 0 24px;gap:8px;flex-wrap:wrap;border:0}
 nav.sub a{color:var(--muted);background:transparent;border:0;border-radius:999px;padding:0 16px;min-height:40px;display:flex;align-items:center;font-size:15px;margin:0}
 nav.sub a[aria-current=page]{background:var(--accs);color:var(--acci)}
+nav.sub button{min-height:40px;border:0;background:transparent;color:var(--muted);font-size:15px;padding:0 14px;margin-left:auto}
+.locked [data-del],.locked [data-rdel]{display:none}
 nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 main{max-width:1000px;margin:auto;padding:24px max(5vw,16px) 72px}
 h2{font-size:26px;line-height:1.15;margin:0 0 16px;font-weight:800;text-wrap:balance}
@@ -199,6 +201,30 @@ details summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--muted)
     <ul class="rlist card" id="sarch"></ul>
   </section>
 
+  <section class="view" id="v-lock" hidden>
+    <h2>Area riservata</h2>
+    <form id="lockf" class="card" style="max-width:460px">
+      <p class="muted" style="margin-top:0">Per inserire partite, record e modificare i dati serve la password.</p>
+      <label for="lockpw">Password</label><input id="lockpw" type="password" autocomplete="current-password">
+      <label class="win" style="margin-top:8px"><input type="checkbox" id="lockrem" checked>Ricorda su questo dispositivo</label>
+      <button class="primary" type="submit">Sblocca</button>
+      <div class="msg" id="lockmsg" role="status"></div>
+    </form>
+  </section>
+
+  <section class="view" id="v-backup" hidden>
+    <h2>Backup dati</h2>
+    <div class="grid2">
+      <div class="card"><h3 style="margin:0 0 6px;font-size:20px">Esporta</h3>
+        <p class="muted" style="margin-top:0">Scarica un file CSV con tutti i dati: giocatori, stagioni, partite, record e BC. Si apre anche con Excel.</p>
+        <button class="primary" type="button" id="expbtn">Scarica backup CSV</button><div class="msg" id="expmsg" role="status"></div></div>
+      <div class="card"><h3 style="margin:0 0 6px;font-size:20px">Importa</h3>
+        <p class="muted" style="margin-top:0">Ricarica un backup esportato da qui. Aggiunge solo ciò che manca: i dati già presenti non vengono toccati né duplicati.</p>
+        <input type="file" id="impfile" accept=".csv,text/csv" style="padding-top:9px">
+        <button class="primary" type="button" id="impbtn" style="margin-top:10px" disabled>Importa</button><div class="msg" id="impmsg" role="status"></div></div>
+    </div>
+  </section>
+
   <section class="view" id="v-giocatori" hidden>
     <h2>Giocatori</h2>
     <form id="pform" class="card row"><div><label for="pname">Nuovo giocatore</label><input id="pname" maxlength="30" placeholder="Nome" autocomplete="off"></div><button class="primary" type="submit" style="flex:0 0 auto">Aggiungi</button></form>
@@ -238,12 +264,17 @@ const draft={},sel=new Set();let winner='';
 function note(t,err){const s=$('#status');s.textContent=t;s.className='status'+(err?' err':'');s.hidden=!t}
 function werr(e){const c=e&&e.code;return c==='permission-denied'?'Salvataggio rifiutato: controlla le regole di Firestore.':c==='resource-exhausted'?'Limite giornaliero gratuito raggiunto, riprova domani.':'Salvataggio non riuscito, riprova.'}
 
-const GROUPS={ins:[['partita','Partita'],['nuovo-record','Record e BC'],['giocatori','Giocatori'],['stagione','Stagione']],stat:[['classifica','Classifica'],['record','Record e BC'],['storico','Partite giocate'],['stats','Medie']]};
+const GROUPS={ins:[['partita','Partita'],['nuovo-record','Record e BC'],['giocatori','Giocatori'],['stagione','Stagione'],['backup','Backup']],stat:[['classifica','Classifica'],['record','Record e BC'],['storico','Partite giocate'],['stats','Medie']]};
 const views=[...GROUPS.ins,...GROUPS.stat].map(x=>x[0]);
+const PASS_HASH='36f0c0be24f0ad66744a490834a6bba03d1fae1a161847ff2206879d2e8feb1c';
+const store=k=>{try{return localStorage.getItem(k)||sessionStorage.getItem(k)}catch(e){return null}};
+let unlocked=store('frc-unlock')===PASS_HASH;
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function route(){const h=location.hash.slice(1),v=views.includes(h)?h:'classifica',g=GROUPS.ins.some(x=>x[0]===v)?'ins':'stat';
-  document.querySelectorAll('.view').forEach(e=>e.hidden=e.id!=='v-'+v);
+  const lock=g==='ins'&&!unlocked;document.body.classList.toggle('locked',!unlocked);
+  document.querySelectorAll('.view').forEach(e=>e.hidden=lock?e.id!=='v-lock':e.id!=='v-'+v);
   document.querySelectorAll('header nav a').forEach(a=>a.setAttribute('aria-current',a.dataset.g===g?'page':'false'));
-  $('#subnav').innerHTML=GROUPS[g].map(([id,l])=>`<a href="#${id}"${id===v?' aria-current="page"':''}>${l}</a>`).join('');
+  $('#subnav').innerHTML=GROUPS[g].map(([id,l])=>`<a href="#${id}"${id===v?' aria-current="page"':''}>${l}</a>`).join('')+(g==='ins'&&unlocked?'<button type="button" id="lockbtn">🔒 Blocca</button>':'');
   $('#seasonbar').hidden=g!=='stat';
   if(v==='stats')drawTrend()}
 addEventListener('hashchange',route);
@@ -441,6 +472,55 @@ $('#scur').addEventListener('submit',async e=>{e.preventDefault();const msg=$('#
     catch(err){msg.textContent=werr(err);btn.disabled=false}};
   if(cur){armed(btn,go)}else go()});
 
+$('#lockf').addEventListener('submit',async e=>{e.preventDefault();const msg=$('#lockmsg');msg.className='msg bad';
+  let h='';try{h=await sha($('#lockpw').value)}catch(err){msg.textContent='Questo browser non supporta lo sblocco: apri il sito da https.';return}
+  if(h!==PASS_HASH){msg.textContent='Password errata.';$('#lockpw').select();return}
+  unlocked=true;try{($('#lockrem').checked?localStorage:sessionStorage).setItem('frc-unlock',h)}catch(err){}
+  $('#lockpw').value='';msg.textContent='';route()});
+$('#subnav').addEventListener('click',e=>{if(e.target.id!=='lockbtn')return;unlocked=false;try{localStorage.removeItem('frc-unlock');sessionStorage.removeItem('frc-unlock')}catch(err){}route()});
+
+// ---- Backup CSV ----
+const COLS=['tipo','id','stagione','data','giocatore_id','giocatore','valore','partenza','round','vincitore','rimasti','nome','stato','inizio','fine','ts'];
+const csvCell=v=>{v=v==null?'':String(v);if(/^[=+\-@]/.test(v)&&!/^-?\d/.test(v))v="'"+v;return /[;"\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+function parseCSV(t){t=t.replace(/^\ufeff/,'');const sep=(t.split('\n')[0]||'').includes(';')?';':',',rows=[];let row=[],c='',q=false;
+  for(let i=0;i<t.length;i++){const ch=t[i];
+    if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}
+    else if(ch==='"')q=true;else if(ch===sep){row.push(c);c=''}
+    else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;row.push(c);c='';if(row.some(x=>x!==''))rows.push(row);row=[]}
+    else c+=ch}
+  row.push(c);if(row.some(x=>x!==''))rows.push(row);return rows}
+$('#expbtn').addEventListener('click',()=>{
+  const sName=id=>seasons.find(x=>x.id===id)?.name||'',rows=[];
+  for(const p of players)rows.push({tipo:'giocatore',id:p.id,nome:p.name,ts:p.created||''});
+  for(const x of seasons)rows.push({tipo:'stagione',id:x.id,nome:x.name,stato:x.status,inizio:x.start,fine:x.end,ts:x.ts});
+  for(const m of matches)for(const r of m.results)rows.push({tipo:'partita',id:m.id,stagione:m.season,data:m.date,giocatore_id:r.p,giocatore:r.name,partenza:m.start,round:m.rounds,vincitore:r.p===m.winner?1:0,rimasti:+r.rem||0,nome:sName(m.season),ts:m.ts});
+  for(const r of records)rows.push({tipo:r.type==='bc'?'bc':'record_max',id:r.id,stagione:r.season,data:r.date,giocatore_id:r.p,giocatore:r.name,valore:r.value,nome:sName(r.season),ts:r.ts});
+  const csv='\ufeff'+[COLS.join(';'),...rows.map(o=>COLS.map(k=>csvCell(o[k])).join(';'))].join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='freccetto-backup-'+today()+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+  $('#expmsg').className='msg ok';$('#expmsg').textContent=`Scaricato: ${pl(players.length,'giocatore','giocatori')}, ${pl(matches.length,'partita','partite')}, ${records.length} record e BC.`});
+$('#impfile').addEventListener('change',()=>{$('#impbtn').disabled=!$('#impfile').files.length;$('#impmsg').textContent=''});
+$('#impbtn').addEventListener('click',async()=>{const msg=$('#impmsg'),btn=$('#impbtn');msg.className='msg bad';
+  if(!db){msg.textContent='Salvataggio non disponibile in questa vista.';return}
+  let rows;try{rows=parseCSV(await $('#impfile').files[0].text())}catch(e){msg.textContent='File non leggibile.';return}
+  const head=(rows.shift()||[]).map(h=>h.trim().replace(/^'/,''));const ix=Object.fromEntries(COLS.map(k=>[k,head.indexOf(k)]));
+  if(ix.tipo<0||ix.id<0){msg.textContent='Questo non sembra un backup del Freccetto.';return}
+  const g=(r,k)=>{const v=ix[k]<0?'':(r[ix[k]]??'').trim();return v.startsWith("'")?v.slice(1):v},okId=v=>/^[A-Za-z0-9_-]{1,100}$/.test(v),int=v=>Math.round(+String(v).replace(',','.')||0);
+  const have={p:new Set(players.map(x=>x.id)),s:new Set(seasons.map(x=>x.id)),m:new Set(matches.map(x=>x.id)),r:new Set(records.map(x=>x.id))};
+  const ops=[],mm={};let skip=0;
+  for(const r of rows){const t=g(r,'tipo'),id=g(r,'id');if(!okId(id)){skip++;continue}
+    if(t==='giocatore'){if(!have.p.has(id)&&g(r,'nome'))ops.push(['players',id,{name:g(r,'nome').slice(0,30),created:int(g(r,'ts'))||Date.now()}])}
+    else if(t==='stagione'){if(!have.s.has(id)&&g(r,'nome'))ops.push(['seasons',id,{name:g(r,'nome').slice(0,20),status:g(r,'stato')==='archived'?'archived':'open',start:g(r,'inizio'),...(g(r,'fine')?{end:g(r,'fine')}:{}),ts:int(g(r,'ts'))||Date.now()}])}
+    else if(t==='partita'){if(have.m.has(id))continue;const m=mm[id]??={date:g(r,'data'),start:int(g(r,'partenza')),rounds:int(g(r,'round')),season:g(r,'stagione'),ts:int(g(r,'ts'))||Date.now(),results:[],winner:''};
+      const p=g(r,'giocatore_id'),rem=int(g(r,'rimasti'));if(!p)continue;m.results.push({p,name:g(r,'giocatore'),rem,pts:m.start-rem});if(g(r,'vincitore')==='1')m.winner=p}
+    else if(t==='record_max'||t==='bc'){if(!have.r.has(id)&&g(r,'giocatore_id')&&int(g(r,'valore'))>0)ops.push(['records',id,{type:t==='bc'?'bc':'max',p:g(r,'giocatore_id'),name:g(r,'giocatore'),value:int(g(r,'valore')),date:g(r,'data'),season:g(r,'stagione'),ts:int(g(r,'ts'))||Date.now()}])}
+    else skip++}
+  for(const [id,m] of Object.entries(mm)){if(m.results.length>=2&&m.winner&&m.rounds>0&&m.start>0)ops.push(['matches',id,{...m,game:String(m.start)}]);else skip++}
+  ops.sort((a,b)=>['players','seasons','matches','records'].indexOf(a[0])-['players','seasons','matches','records'].indexOf(b[0]));
+  if(!ops.length){msg.className='msg ok';msg.textContent='Niente da importare: tutti i dati del file sono già presenti.';return}
+  btn.disabled=true;let done=0,fail=0;
+  for(const [c,id,d] of ops){try{await db.collection(c).doc(id).set(d);done++}catch(e){fail++}if((done+fail)%10===0){msg.className='msg';msg.textContent=`Importazione… ${done+fail}/${ops.length}`}}
+  btn.disabled=false;msg.className=fail?'msg bad':'msg ok';msg.textContent=`Importati ${done} elementi${fail?`, ${fail} rifiutati`:''}${skip?`, ${skip} righe ignorate`:''}.`});
+
 function renderAll(){renderSeasons();const st=compute();renderBoard(st);renderChips();renderHistory();renderPlayers();renderStats(st);renderRecords()}
 
 $('#rdate').value=$('#mdate').value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
@@ -452,8 +532,8 @@ route();renderAll();
   if(!db){clearTimeout(timer);note('Firebase non è configurato: incolla la configurazione del tuo progetto in cima allo script.',1);return}
   const fail=e=>{clearTimeout(timer);note('Impossibile caricare i dati ('+(e&&e.code||'errore')+').',1)};
   const done=s=>{if(gotP&&gotM&&gotR&&gotS&&!s.metadata.fromCache){clearTimeout(timer);note('')}renderAll()};
-  db.collection('players').onSnapshot(s=>{players=s.docs.map(d=>({id:d.id,name:String(d.data().name||'?')})).sort((a,b)=>a.name.localeCompare(b.name,'it'));gotP=true;done(s)},fail);
-  db.collection('matches').onSnapshot(s=>{matches=s.docs.map(d=>{const x=d.data();return{id:d.id,date:String(x.date||''),game:String(x.game||''),winner:x.winner,ts:+x.ts||0,rounds:+x.rounds||0,season:String(x.season||''),results:Array.isArray(x.results)?x.results:[]}});gotM=true;done(s)},fail);
+  db.collection('players').onSnapshot(s=>{players=s.docs.map(d=>({id:d.id,name:String(d.data().name||'?'),created:+d.data().created||0})).sort((a,b)=>a.name.localeCompare(b.name,'it'));gotP=true;done(s)},fail);
+  db.collection('matches').onSnapshot(s=>{matches=s.docs.map(d=>{const x=d.data();return{id:d.id,date:String(x.date||''),game:String(x.game||''),winner:x.winner,ts:+x.ts||0,rounds:+x.rounds||0,start:+x.start||+x.game||0,season:String(x.season||''),results:Array.isArray(x.results)?x.results:[]}});gotM=true;done(s)},fail);
   db.collection('seasons').onSnapshot(s=>{seasons=s.docs.map(d=>{const x=d.data();return{id:d.id,name:String(x.name||'?'),start:String(x.start||''),end:String(x.end||''),status:x.status==='archived'?'archived':'open',ts:+x.ts||0}}).sort((a,b)=>a.ts-b.ts);gotS=true;done(s)},fail);
   db.collection('records').onSnapshot(s=>{records=s.docs.map(d=>{const x=d.data();return{id:d.id,type:x.type==='bc'?'bc':'max',p:String(x.p||''),name:String(x.name||'?'),value:+x.value||0,date:String(x.date||''),season:String(x.season||''),ts:+x.ts||0}}).filter(r=>r.value>0);gotR=true;done(s)},fail);
 })();
