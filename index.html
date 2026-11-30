@@ -60,7 +60,7 @@ td.name{font-weight:600;white-space:normal}
 .chip[aria-pressed=true]{background:var(--board);color:var(--chalk);border-color:var(--board)}
 :root:not([data-theme=light]) .chip[aria-pressed=true]{background:light-dark(var(--board),var(--chalk));color:light-dark(var(--chalk),var(--board))}
 .prow .closed{min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--green)}
-.prow{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr)) auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.prow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .prow .pn{font-weight:600}
 .win{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;min-height:44px;cursor:pointer}
 .win input{width:20px;height:20px;min-height:0;accent-color:var(--red)}
@@ -78,12 +78,23 @@ td.name{font-weight:600;white-space:normal}
 .bars .b{display:grid;grid-template-columns:120px minmax(0,1fr) 56px;gap:10px;align-items:center;padding:5px 0}
 .bars .t{height:22px;background:light-dark(#eef0ec,#222a27);border-radius:6px;overflow:hidden}
 .bars .t i{display:block;height:100%;background:var(--green);border-radius:6px}
+.rboard h3{font:700 24px/1.1 "Barlow Condensed";margin:0 0 12px}
+.rboard h4{font-size:15px;margin:18px 0 6px;color:var(--muted)}
+.rnow{background:var(--board);color:var(--chalk);border-radius:12px;padding:14px 16px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.rnow .v{font:700 52px/1 "Barlow Condensed";color:#ff5a52}
+.rnow .w{font-weight:600;font-size:18px}.rnow .d{color:#b9c2bd;font-size:14px}
+.rlist{list-style:none;margin:0;padding:0}
+.rlist li{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.rlist .n{flex:1;font-weight:600}.rlist .p{font:700 20px "Barlow Condensed";min-width:44px;text-align:right}
+.rlist .pos{width:26px;color:var(--muted)}
+.rlist button{min-height:36px;padding:0 12px;font-size:14px}
+details summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--muted);margin-top:16px;min-height:32px}
 .fig{position:relative;min-height:240px;margin-top:10px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .empty{padding:28px;text-align:center;border:2px dashed var(--line);border-radius:14px;color:var(--muted)}
 .scroll{overflow-x:auto}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 .msg{font-size:15px;margin-top:10px;min-height:22px}.msg.ok{color:var(--green)}.msg.bad{color:var(--red)}
-@media(max-width:700px){.prow{grid-template-columns:repeat(2,minmax(0,1fr))}.prow .pn{grid-column:1/-1}.prow .win{grid-column:1/-1}.match{grid-template-columns:minmax(0,1fr) auto}.match .res{grid-column:1/-1}.grid2{grid-template-columns:minmax(0,1fr)}.bars .b{grid-template-columns:90px minmax(0,1fr) 48px}}
+@media(max-width:700px){.prow{grid-template-columns:minmax(0,1fr)}.prow .pn{grid-column:1/-1}.prow .win{grid-column:1/-1}.match{grid-template-columns:minmax(0,1fr) auto}.match .res{grid-column:1/-1}.grid2{grid-template-columns:minmax(0,1fr)}.bars .b{grid-template-columns:90px minmax(0,1fr) 48px}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--muted)}.stack td:empty{display:none}.step .pos{font-size:30px}.s1{min-height:150px}.s2{min-height:120px}.s3{min-height:100px}}
 @media(prefers-reduced-motion:no-preference){.bars .t i{transition:width .5s ease}}
 </style>
@@ -96,7 +107,7 @@ td.name{font-weight:600;white-space:normal}
     <div><h1>The Freccetto of SUI</h1><p>Classifica e statistiche del gruppo</p></div>
   </div>
   <nav aria-label="Sezioni">
-    <a href="#classifica">Classifica</a><a href="#partita">Nuova partita</a><a href="#storico">Partite</a><a href="#stats">Statistiche</a><a href="#giocatori">Giocatori</a>
+    <a href="#classifica">Classifica</a><a href="#partita">Nuova partita</a><a href="#storico">Partite</a><a href="#record">Record</a><a href="#stats">Statistiche</a><a href="#giocatori">Giocatori</a>
   </nav>
 </header>
 <main>
@@ -106,7 +117,7 @@ td.name{font-weight:600;white-space:normal}
     <div id="podium"></div>
     <div class="row" style="margin-bottom:12px"><h2 style="margin:0">Classifica</h2>
       <div style="flex:0 1 220px"><label for="sortBy">Ordina per</label>
-        <select id="sortBy"><option value="w">Vittorie</option><option value="pct">% vittorie</option><option value="avg">Media 3 freccette</option><option value="n180">180</option><option value="co">Checkout massimo</option><option value="best">Miglior media</option></select></div></div>
+        <select id="sortBy"><option value="w">Vittorie</option><option value="pct">% vittorie (vinte ÷ giocate)</option></select></div></div>
     <div id="board"></div>
   </section>
 
@@ -118,7 +129,6 @@ td.name{font-weight:600;white-space:normal}
         <div><label for="mgame">Punteggio di partenza</label><select id="mgame"><option>501</option><option>301</option><option>701</option><option value="x">Altro…</option></select></div>
         <div id="mcustw" hidden><label for="mcust">Punteggio personalizzato</label><input id="mcust" type="number" inputmode="numeric" min="2" max="9999" placeholder="es. 1001"></div>
         <div><label for="mrounds">Round del vincitore</label><input id="mrounds" type="number" inputmode="numeric" min="1" max="300" placeholder="es. 15"></div>
-        <div><label for="mco">Checkout (chiusura)</label><input id="mco" type="number" inputmode="numeric" min="2" max="170" placeholder="es. 40"></div>
       </div>
       <p style="margin:18px 0 0;font-weight:600">Chi ha giocato?</p>
       <div class="chips" id="chips"></div>
@@ -135,8 +145,26 @@ td.name{font-weight:600;white-space:normal}
     <div id="history"></div>
   </section>
 
-  <section class="view" id="v-stats" hidden>
+  <section class="view" id="v-record" hidden>
     <h2>Record</h2>
+    <form id="rform" class="card">
+      <div class="row">
+        <div><label for="rtype">Tipo di record</label><select id="rtype"><option value="max">Punteggio massimo (un round)</option><option value="bc">BC</option></select></div>
+        <div><label for="rplayer">Giocatore</label><select id="rplayer"></select></div>
+        <div><label for="rval">Punti</label><input id="rval" type="number" inputmode="numeric" min="1" max="180" placeholder="es. 140"></div>
+        <div><label for="rdate">Data</label><input type="date" id="rdate"></div>
+        <button class="primary" type="submit" style="flex:0 0 auto">Aggiungi</button>
+      </div>
+      <div class="msg" id="rmsg" role="status"></div>
+    </form>
+    <div class="grid2" style="margin-top:16px">
+      <div class="card rboard" id="rb-max"></div>
+      <div class="card rboard" id="rb-bc"></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-stats" hidden>
+    <h2>In evidenza</h2>
     <div class="recs" id="recs"></div>
     <div class="grid2">
       <div class="card"><h2 style="font-size:24px">Media per giocatore</h2><div class="bars" id="bars"></div></div>
@@ -174,13 +202,13 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const f1=n=>n?n.toFixed(1).replace('.',','):'–';
 const fdate=d=>{try{return new Date(d+'T12:00').toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'})}catch(e){return d}};
-let db=null,players=[],matches=[],gotP=false,gotM=false;
+let db=null,players=[],matches=[],records=[],gotP=false,gotM=false,gotR=false;
 const draft={},sel=new Set();let winner='';
 
 function note(t,err){const s=$('#status');s.textContent=t;s.className='status'+(err?' err':'');s.hidden=!t}
 function werr(e){const c=e&&e.code;return c==='permission-denied'?'Salvataggio rifiutato: controlla le regole di Firestore.':c==='resource-exhausted'?'Limite giornaliero gratuito raggiunto, riprova domani.':'Salvataggio non riuscito, riprova.'}
 
-const views=['classifica','partita','storico','stats','giocatori'];
+const views=['classifica','partita','storico','record','stats','giocatori'];
 function route(){const h=location.hash.slice(1),v=views.includes(h)?h:'classifica';
   document.querySelectorAll('.view').forEach(e=>e.hidden=e.id!=='v-'+v);
   document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false'));
@@ -189,10 +217,10 @@ addEventListener('hashchange',route);
 
 function ordered(){return [...matches].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.ts||0)-(b.ts||0))}
 function compute(){
-  const m={};players.forEach(p=>m[p.id]={id:p.id,name:p.name,pg:0,w:0,pts:0,rnd:0,n180:0,co:0,best:0,fast:0,form:[],series:[]});
+  const m={};players.forEach(p=>m[p.id]={id:p.id,name:p.name,pg:0,w:0,pts:0,rnd:0,best:0,fast:0,form:[],series:[]});
   for(const x of ordered())for(const r of x.results||[]){const s=m[r.p];if(!s)continue;const win=x.winner===r.p;
-    s.pg++;s.n180+=+r.n180||0;s.form.push(win?'V':'P');
-    if(win){s.w++;s.co=Math.max(s.co,+x.co||0);if(x.rounds&&(!s.fast||x.rounds<s.fast))s.fast=x.rounds}
+    s.pg++;s.form.push(win?'V':'P');
+    if(win){s.w++;if(x.rounds&&(!s.fast||x.rounds<s.fast))s.fast=x.rounds}
     const a=ravg(x,r);if(a){s.pts+=+r.pts;s.rnd+=+x.rounds;s.best=Math.max(s.best,a);s.series.push({d:x.date,v:a})}}
   return Object.values(m).map(s=>({...s,avg:s.rnd?s.pts/s.rnd:0,pct:s.pg?s.w/s.pg:0}))}
 function ravg(x,r){return +x.rounds>0&&r.pts!=null?(+r.pts)/(+x.rounds):0}
@@ -202,11 +230,11 @@ function renderBoard(st){
   const k=$('#sortBy').value,list=rankBy([...st],k),pl=list.filter(s=>s.pg>0);
   const top=rankBy([...st],'w').filter(s=>s.pg>0).slice(0,3);
   $('#podium').innerHTML=top.length?'<div class="podium">'+[1,0,2].map(i=>{const s=top[i];if(!s)return '<div></div>';
-    return `<div class="step s${i+1}"><div class="pos">${i+1}°</div><div class="nm">${esc(s.name)}</div><div class="sub num">${s.w} vittorie · media ${f1(s.avg)}</div></div>`}).join('')+'</div>':'';
+    return `<div class="step s${i+1}"><div class="pos">${i+1}°</div><div class="nm">${esc(s.name)}</div><div class="sub num">${s.w} vinte su ${s.pg}</div></div>`}).join('')+'</div>':'';
   if(!players.length){$('#board').innerHTML='<div class="empty">Nessun giocatore ancora. <a href="#giocatori">Aggiungi i giocatori</a>, poi registra la prima partita.</div>';return}
   if(!pl.length){$('#board').innerHTML='<div class="empty">Nessuna partita registrata. <a href="#partita">Inserisci la prima partita</a>.</div>';return}
-  $('#board').innerHTML=`<div class="card" style="padding:6px 12px"><table class="stack"><thead><tr><th>#</th><th>Giocatore</th><th>Partite</th><th>Vinte</th><th>% vinte</th><th>Media</th><th>Miglior media</th><th>180</th><th>CO max</th><th>Ultime 5</th></tr></thead><tbody>`+
-    list.map((s,i)=>`<tr><td class="num">${s.pg?i+1:'–'}</td><td class="name">${esc(s.name)}</td><td class="num">${s.pg}</td><td class="num">${s.w}</td><td class="num">${s.pg?Math.round(s.pct*100)+'%':'–'}</td><td class="num">${f1(s.avg)}</td><td class="num">${f1(s.best)}</td><td class="num">${s.n180}</td><td class="num">${s.co||'–'}</td><td class="form">${s.form.slice(-5).map(f=>`<span class="f${f}" title="${f==='V'?'Vinta':'Persa'}">${f}</span>`).join('')}</td></tr>`).join('')+'</tbody></table></div>'}
+  $('#board').innerHTML=`<div class="card" style="padding:6px 12px"><table class="stack"><thead><tr><th>#</th><th>Giocatore</th><th>Partite</th><th>Vinte</th><th>% vinte</th><th>Ultime 5</th></tr></thead><tbody>`+
+    list.map((s,i)=>`<tr><td class="num">${s.pg?i+1:'–'}</td><td class="name">${esc(s.name)}</td><td class="num">${s.pg}</td><td class="num">${s.w}</td><td class="num">${s.pg?Math.round(s.pct*100)+'% <span class="muted small">('+s.w+'/'+s.pg+')</span>':'–'}</td><td class="form">${s.form.slice(-5).map(f=>`<span class="f${f}" title="${f==='V'?'Vinta':'Persa'}">${f}</span>`).join('')}</td></tr>`).join('')+'</tbody></table></div>'}
 
 let chipKey='';
 function renderChips(force){
@@ -219,7 +247,7 @@ function renderRows(){
   const tot=startScore();
   $('#prows').innerHTML=ids.map(p=>{const d=draft[p.id]||{},w=winner===p.id;const f=(k,l,ph,max)=>`<div><label for="${k}-${esc(p.id)}">${l}</label><input id="${k}-${esc(p.id)}" data-id="${esc(p.id)}" data-k="${k}" type="number" inputmode="numeric" min="0" max="${max}" step="1" placeholder="${ph}" value="${esc(d[k]??'')}"></div>`;
     const rem=w?`<div><label>Punteggio rimasto</label><div class="closed">Chiuso ${tot||''}</div></div>`:f('rem','Punteggio rimasto','es. 120',tot||9999);
-    return `<div class="prow"><div class="pn">${esc(p.name)}</div>${rem}${f('n180','180 fatti','0',999)}<label class="win"><input type="radio" name="winner" value="${esc(p.id)}" ${w?'checked':''}>Vincitore</label></div>`}).join('')}
+    return `<div class="prow"><div class="pn">${esc(p.name)}</div>${rem}<label class="win"><input type="radio" name="winner" value="${esc(p.id)}" ${w?'checked':''}>Vincitore</label></div>`}).join('')}
 function startScore(){const g=$('#mgame').value;return g==='x'?Math.round(+$('#mcust').value||0):+g}
 $('#mgame').addEventListener('change',()=>{$('#mcustw').hidden=$('#mgame').value!=='x';renderRows()});
 $('#mcust').addEventListener('change',renderRows);
@@ -230,24 +258,23 @@ $('#prows').addEventListener('change',e=>{if(e.target.name==='winner'){winner=e.
 $('#mform').addEventListener('submit',async e=>{e.preventDefault();const msg=$('#mmsg');msg.className='msg bad';
   const ids=players.filter(p=>sel.has(p.id));
   if(ids.length<2){msg.textContent='Seleziona almeno 2 giocatori.';return}
-  const tot=startScore(),rounds=Math.round(+$('#mrounds').value||0),co=Math.round(+$('#mco').value||0),w=winner;
+  const tot=startScore(),rounds=Math.round(+$('#mrounds').value||0),w=winner;
   if(tot<2){msg.textContent='Inserisci il punteggio di partenza.';return}
   if(!w){msg.textContent='Scegli il vincitore.';return}
   if(rounds<1||rounds>300){msg.textContent='Inserisci quanti round ha fatto il vincitore.';return}
   if(rounds*180<tot){msg.textContent=`In ${rounds} round non si possono fare ${tot} punti: controlla i round.`;return}
-  if(co&&(co>170||co>tot)){msg.textContent='Il checkout non è valido (massimo 170).';return}
   const results=[];
-  for(const p of ids){const d=draft[p.id]||{},n180=Math.max(0,Math.round(+d.n180||0));
-    if(p.id===w){results.push({p:p.id,name:p.name,rem:0,pts:tot,n180});continue}
+  for(const p of ids){const d=draft[p.id]||{};
+    if(p.id===w){results.push({p:p.id,name:p.name,rem:0,pts:tot});continue}
     const s=String(d.rem??'').trim(),rem=Math.round(+s);
     if(s===''||!isFinite(rem)||rem<1||rem>tot){msg.textContent=`Inserisci il punteggio rimasto di ${p.name} (tra 1 e ${tot}).`;return}
-    results.push({p:p.id,name:p.name,rem,pts:tot-rem,n180})}
+    results.push({p:p.id,name:p.name,rem,pts:tot-rem})}
   if(!db){msg.textContent='Salvataggio non disponibile in questa vista.';return}
   $('#msave').disabled=true;
-  try{await db.collection('matches').add({date:$('#mdate').value,game:String(tot),start:tot,rounds,co,results,winner:w,ts:Date.now()});
+  try{await db.collection('matches').add({date:$('#mdate').value,game:String(tot),start:tot,rounds,results,winner:w,ts:Date.now()});
     const wr=results.find(r=>r.p===w);
     msg.className='msg ok';msg.textContent=`Partita salvata! Vince ${wr.name} in ${rounds} round, media ${f1(tot/rounds)}.`;
-    for(const r of results)delete draft[r.p];winner='';$('#mrounds').value='';$('#mco').value='';renderRows()}
+    for(const r of results)delete draft[r.p];winner='';$('#mrounds').value='';renderRows()}
   catch(err){msg.textContent=werr(err)}finally{$('#msave').disabled=false}});
 
 function armed(btn,fn){if(btn.classList.contains('armed')){fn();return}btn.classList.add('armed');const t=btn.textContent;btn.textContent='Conferma';setTimeout(()=>{btn.classList.remove('armed');btn.textContent=t},4000)}
@@ -259,7 +286,7 @@ function renderHistory(){
   const nm=r=>players.find(p=>p.id===r.p)?.name||r.name||'?';
   $('#history').innerHTML=list.map(m=>{const rs=[...(m.results||[])].sort((a,b)=>(b.p===m.winner)-(a.p===m.winner)||(+a.rem||0)-(+b.rem||0));
     return `<div class="match"><div><div class="d">${esc(fdate(m.date))}</div><div class="muted small">${esc(m.game)}${m.rounds?' · '+(+m.rounds)+' round':''}</div></div><div class="res">${rs.map(r=>{const w=r.p===m.winner,a=ravg(m,r);
-      return `<span>${w?'<b>🏆 ':''}${esc(nm(r))}${w?'</b>':''} <span class="muted num">${w?(m.co?'CO '+(+m.co):'chiuso'):'rimasti '+(+r.rem||0)}${a?' · media '+f1(a):''}${+r.n180?' · '+(+r.n180)+'×180':''}</span></span>`}).join('')}</div><button class="danger" data-del="${esc(m.id)}">Elimina</button></div>`}).join('')}
+      return `<span>${w?'<b>🏆 ':''}${esc(nm(r))}${w?'</b>':''} <span class="muted num">${w?'chiuso':'rimasti '+(+r.rem||0)}${a?' · media '+f1(a):''}</span></span>`}).join('')}</div><button class="danger" data-del="${esc(m.id)}">Elimina</button></div>`}).join('')}
 $('#hfilter').addEventListener('change',renderHistory);
 $('#history').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;armed(b,async()=>{b.disabled=true;try{await db.collection('matches').doc(b.dataset.del).delete()}catch(err){note(werr(err),1);b.disabled=false}})});
 
@@ -284,9 +311,9 @@ function renderStats(st){
   if(!pl.length){$('#recs').innerHTML='<div class="empty" style="grid-column:1/-1">I record compariranno dopo la prima partita.</div>';$('#bars').innerHTML='';$('#pdetail').innerHTML='';}
   else{let bm=null;for(const m of matches)for(const r of m.results||[]){const a=ravg(m,r);if(a>0&&(!bm||a>bm.v)){const p=players.find(x=>x.id===r.p);if(p)bm={v:a,n:p.name,d:m.date}}}
     let fw=null;for(const m of matches){const p=players.find(x=>x.id===m.winner);if(p&&+m.rounds>0&&(!fw||+m.rounds<fw.r))fw={r:+m.rounds,n:p.name,g:m.game,d:m.date}}
-    const by=k=>[...pl].sort((a,b)=>b[k]-a[k])[0];const c=by('co'),h=by('n180'),ma=[...pl].filter(s=>s.pg>=3).sort((a,b)=>b.pct-a.pct)[0];
+    const by=k=>[...pl].sort((a,b)=>b[k]-a[k])[0];const ma=[...pl].filter(s=>s.pg>=3).sort((a,b)=>b.pct-a.pct)[0];
     const rec=(t,v,w,s)=>`<div class="card rec"><div class="muted small">${t}</div><div class="v num">${v}</div><div class="w">${esc(w)}</div><div class="muted small">${esc(s)}</div></div>`;
-    $('#recs').innerHTML=(bm?rec('Miglior media in una partita',f1(bm.v),bm.n,fdate(bm.d)):'')+(fw?rec('Vittoria più veloce',fw.r+' round',fw.n,fw.g+' · '+fdate(fw.d)):'')+(c.co?rec('Checkout più alto',c.co,c.name,'chiusura migliore'):'')+(h.n180?rec('Più 180 totali',h.n180,h.name,'in '+h.pg+' partite'):'')+(ma?rec('Miglior % vittorie',Math.round(ma.pct*100)+'%',ma.name,'almeno 3 partite'):'')+rec('Partite giocate',matches.length,'in totale','');
+    $('#recs').innerHTML=(bm?rec('Miglior media in una partita',f1(bm.v),bm.n,fdate(bm.d)):'')+(fw?rec('Vittoria più veloce',fw.r+' round',fw.n,fw.g+' · '+fdate(fw.d)):'')+(ma?rec('Miglior % vittorie',Math.round(ma.pct*100)+'%',ma.name,'almeno 3 partite'):'')+rec('Partite giocate',matches.length,'in totale','');
     const wa=pl.filter(s=>s.avg>0).sort((a,b)=>b.avg-a.avg),mx=Math.max(...wa.map(s=>s.avg),1);
     $('#bars').innerHTML=wa.length?wa.map(s=>`<div class="b"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(s.name)}</span><div class="t"><i style="width:${(s.avg/mx*100).toFixed(1)}%"></i></div><span class="num" style="text-align:right">${f1(s.avg)}</span></div>`).join(''):'<p class="muted">Inserisci le medie nelle partite per vedere il grafico.</p>'}
   const ps=$('#pselect'),cur=ps.value;ps.innerHTML=st.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');ps.value=st.some(s=>s.id===cur)?cur:(pl[0]?.id||st[0]?.id||'');
@@ -294,7 +321,7 @@ function renderStats(st){
 let stats=[];
 function drawTrend(){const svg=$('#trend'),s=stats.find(x=>x.id===$('#pselect').value),W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
   const d=$('#pdetail');if(!s){svg.innerHTML='';d.textContent='';return}
-  d.innerHTML=`<p class="num">${s.pg} partite · ${s.w} vinte · media ${f1(s.avg)} · migliore ${f1(s.best)} · ${s.n180}×180 · CO max ${s.co||'–'} · vittoria più veloce ${s.fast?s.fast+' round':'–'}</p>`;
+  d.innerHTML=`<p class="num">${s.pg} partite · ${s.w} vinte · media ${f1(s.avg)} · migliore ${f1(s.best)} · vittoria più veloce ${s.fast?s.fast+' round':'–'}</p>`;
   const pts=s.series.slice(-20);if(pts.length<2){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".6" font-size="15">Servono almeno 2 partite con la media</text>`;return}
   const L=36,R=12,T=14,B=28,vs=pts.map(p=>p.v),lo=Math.floor(Math.min(...vs)/10)*10,hi=Math.ceil(Math.max(...vs)/10)*10||10,rg=Math.max(hi-lo,10);
   const x=i=>L+i*(W-L-R)/(pts.length-1),y=v=>T+(1-(v-lo)/rg)*(H-T-B);
@@ -306,9 +333,39 @@ const ro=new ResizeObserver(drawTrend);ro.observe($('#trendfig'));
 $('#pselect').addEventListener('change',drawTrend);
 $('#sortBy').addEventListener('change',()=>renderBoard(compute()));
 
-function renderAll(){const st=compute();renderBoard(st);renderChips();renderHistory();renderPlayers();renderStats(st)}
+const RT={max:{t:'Punteggio massimo in un round',cap:180},bc:{t:'Record BC',cap:9999}};
+function renderRecords(){
+  const rp=$('#rplayer'),cur=rp.value;rp.innerHTML=players.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');if(players.some(p=>p.id===cur))rp.value=cur;
+  const nm=r=>players.find(p=>p.id===r.p)?.name||r.name;
+  for(const t of ['max','bc']){
+    const el=$('#rb-'+t),list=records.filter(r=>r.type===t).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.ts-b.ts);
+    let h=`<h3>${RT[t].t}</h3>`;
+    if(!list.length){el.innerHTML=h+'<div class="empty">Ancora nessun record. Aggiungilo qui sopra quando capita.</div>';continue}
+    const hist=[];let top=0;for(const r of list)if(r.value>top){top=r.value;hist.push(r)}
+    const now=hist[hist.length-1];
+    h+=`<div class="rnow"><span class="v num">${now.value}</span><span><span class="w">${esc(nm(now))}</span><br><span class="d">${esc(fdate(now.date))}</span></span></div>`;
+    const best={};for(const r of list){const b=best[r.p];if(!b||r.value>b.value)best[r.p]=r}
+    const rank=Object.values(best).sort((a,b)=>b.value-a.value||(a.date<b.date?-1:1));
+    h+='<h4>Classifica (miglior punteggio di ognuno)</h4><ul class="rlist">'+rank.map((r,i)=>`<li><span class="pos num">${i+1}°</span><span class="n">${esc(nm(r))}</span><span class="muted small">${esc(fdate(r.date))}</span><span class="p num">${r.value}</span></li>`).join('')+'</ul>';
+    h+='<h4>Storico dei record</h4><ul class="rlist">'+hist.slice().reverse().map((r,i)=>`<li><span class="n">${esc(nm(r))}${i?'':' <span class="muted small">(attuale)</span>'}</span><span class="muted small">${esc(fdate(r.date))}</span><span class="p num">${r.value}</span></li>`).join('')+'</ul>';
+    h+=`<details><summary>Tutti gli inserimenti (${list.length})</summary><ul class="rlist">`+list.slice().reverse().map(r=>`<li><span class="n">${esc(nm(r))}</span><span class="muted small">${esc(fdate(r.date))}</span><span class="p num">${r.value}</span><button class="danger" data-rdel="${esc(r.id)}">Elimina</button></li>`).join('')+'</ul></details>';
+    el.innerHTML=h}}
+$('#rtype').addEventListener('change',()=>{$('#rval').max=RT[$('#rtype').value].cap;$('#rval').placeholder=$('#rtype').value==='max'?'es. 140':'es. 50'});
+$('#rform').addEventListener('submit',async e=>{e.preventDefault();const msg=$('#rmsg');msg.className='msg bad';
+  const t=$('#rtype').value,pid=$('#rplayer').value,p=players.find(x=>x.id===pid),v=Math.round(+$('#rval').value||0),date=$('#rdate').value;
+  if(!p){msg.textContent='Prima aggiungi i giocatori.';return}
+  if(v<1||v>RT[t].cap){msg.textContent=t==='max'?'Il punteggio di un round va da 1 a 180.':'Inserisci i punti BC.';return}
+  if(!date){msg.textContent='Inserisci la data.';return}
+  if(!db){msg.textContent='Salvataggio non disponibile in questa vista.';return}
+  const prev=Math.max(0,...records.filter(r=>r.type===t).map(r=>r.value));
+  try{await db.collection('records').add({type:t,p:pid,name:p.name,value:v,date,ts:Date.now()});$('#rval').value='';
+    msg.className='msg ok';msg.textContent=v>prev?`Nuovo record! ${p.name} con ${v}.`:`Salvato: ${p.name} ${v} (record attuale ${prev}).`}
+  catch(err){msg.textContent=werr(err)}});
+document.querySelector('#v-record .grid2').addEventListener('click',e=>{const b=e.target.closest('[data-rdel]');if(!b)return;armed(b,async()=>{b.disabled=true;try{await db.collection('records').doc(b.dataset.rdel).delete()}catch(err){note(werr(err),1);b.disabled=false}})});
 
-$('#mdate').value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+function renderAll(){const st=compute();renderBoard(st);renderChips();renderHistory();renderPlayers();renderStats(st);renderRecords()}
+
+$('#rdate').value=$('#mdate').value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 route();renderAll();
 
 (async()=>{
@@ -316,9 +373,10 @@ route();renderAll();
   try{if(!window.firebase||!FIREBASE_CONFIG.projectId||FIREBASE_CONFIG.projectId.startsWith('INCOLLA'))throw 0;firebase.initializeApp(FIREBASE_CONFIG);db=firebase.firestore()}catch(e){db=null}
   if(!db){clearTimeout(timer);note('Firebase non è configurato: incolla la configurazione del tuo progetto in cima allo script.',1);return}
   const fail=e=>{clearTimeout(timer);note('Impossibile caricare i dati ('+(e&&e.code||'errore')+').',1)};
-  const done=s=>{if(gotP&&gotM&&!s.metadata.fromCache){clearTimeout(timer);note('')}renderAll()};
+  const done=s=>{if(gotP&&gotM&&gotR&&!s.metadata.fromCache){clearTimeout(timer);note('')}renderAll()};
   db.collection('players').onSnapshot(s=>{players=s.docs.map(d=>({id:d.id,name:String(d.data().name||'?')})).sort((a,b)=>a.name.localeCompare(b.name,'it'));gotP=true;done(s)},fail);
-  db.collection('matches').onSnapshot(s=>{matches=s.docs.map(d=>{const x=d.data();return{id:d.id,date:String(x.date||''),game:String(x.game||''),winner:x.winner,ts:+x.ts||0,rounds:+x.rounds||0,co:+x.co||0,results:Array.isArray(x.results)?x.results:[]}});gotM=true;done(s)},fail);
+  db.collection('matches').onSnapshot(s=>{matches=s.docs.map(d=>{const x=d.data();return{id:d.id,date:String(x.date||''),game:String(x.game||''),winner:x.winner,ts:+x.ts||0,rounds:+x.rounds||0,results:Array.isArray(x.results)?x.results:[]}});gotM=true;done(s)},fail);
+  db.collection('records').onSnapshot(s=>{records=s.docs.map(d=>{const x=d.data();return{id:d.id,type:x.type==='bc'?'bc':'max',p:String(x.p||''),name:String(x.name||'?'),value:+x.value||0,date:String(x.date||''),ts:+x.ts||0}}).filter(r=>r.value>0);gotR=true;done(s)},fail);
 })();
 }
 </script>
