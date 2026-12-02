@@ -431,10 +431,10 @@ h1.neon .fl{position:relative;display:inline-block}
     <ul class="plist" id="plist"></ul>
   </section>
 </main>
-<footer class="ver">The Freccetto of SUI · <b id="appver"></b></footer>
+<footer class="ver">The Freccetto of SUI · <b id="appver"></b><span id="visits" hidden> · <span id="visitn"></span> visite</span></footer>
 <script>
 // ====== VERSIONE DEL SITO: aumentala ad ogni aggiornamento ======
-const APP_VERSION = '0.1.4';
+const APP_VERSION = '0.1.5';
 // ================================================================
 document.getElementById('appver').textContent = 'v' + APP_VERSION;
 </script>
@@ -804,6 +804,10 @@ setTimeout(ready,6000);
   const timer=setTimeout(()=>note('Non riesco ancora a raggiungere i dati salvati: controlla la connessione.',1),10000);
   try{if(!window.firebase||!FIREBASE_CONFIG.projectId||FIREBASE_CONFIG.projectId.startsWith('INCOLLA'))throw 0;firebase.initializeApp(FIREBASE_CONFIG);db=firebase.firestore()}catch(e){db=null}
   if(!db){clearTimeout(timer);ready();note('Firebase non è configurato: incolla la configurazione del tuo progetto in cima allo script.',1);return}
+  // v0.1.5: contatore visite (una per sessione del browser), mostrato nel footer
+  (async()=>{const ref=db.collection('stats').doc('visits');let fresh=true;try{fresh=!sessionStorage.getItem('fr_visit');sessionStorage.setItem('fr_visit','1')}catch(e){}
+    if(fresh){try{await ref.set({n:firebase.firestore.FieldValue.increment(1)},{merge:true})}catch(e){}}
+    ref.onSnapshot(d=>{const n=+(d.exists&&d.data().n)||0;if(n>0){$('#visitn').textContent=n.toLocaleString('it-IT');$('#visits').hidden=false}},()=>{})})();
   const fail=e=>{clearTimeout(timer);ready();note('Impossibile caricare i dati ('+(e&&e.code||'errore')+').',1)};
   const done=s=>{if(gotP&&gotM&&gotR&&gotS&&!s.metadata.fromCache){clearTimeout(timer);note('')}renderAll();if(gotP&&gotM&&gotR&&gotS)ready()};
   db.collection('players').onSnapshot(s=>{players=s.docs.map(d=>({id:d.id,name:String(d.data().name||'?'),created:+d.data().created||0})).sort((a,b)=>a.name.localeCompare(b.name,'it'));gotP=true;done(s)},fail);
